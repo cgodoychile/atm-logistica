@@ -37,8 +37,8 @@ function Layout({ children }: { children: React.ReactNode }) {
       )}>
         <div className="p-6 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="bg-primary p-2 rounded-lg text-white">
-              <Trees className="w-6 h-6" />
+            <div className="bg-white p-1 rounded-lg">
+              <img src="/logo.png" alt="ATM Logo" className="w-8 h-8 object-contain" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight">ATM</h1>
@@ -84,8 +84,8 @@ function Layout({ children }: { children: React.ReactNode }) {
         {/* Mobile Header */}
         <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/50 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="bg-primary p-1.5 rounded text-white">
-              <Trees className="w-5 h-5" />
+            <div className="bg-white p-1 rounded text-white">
+              <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain" />
             </div>
             <h1 className="text-lg font-bold text-white tracking-tight">ATM</h1>
           </div>
