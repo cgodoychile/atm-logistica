@@ -1,0 +1,198 @@
+import { useState, useEffect } from 'react';
+import { Plus, MapPin, User, CheckCircle, XCircle, Edit, Trash2, ArrowRight } from 'lucide-react';
+import { viveroService, type Vivero } from '../../lib/api/viveroService';
+import { useNavigate } from 'react-router-dom';
+
+export default function ViverosList() {
+  const [viveros, setViveros] = useState<Vivero[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  
+  // Form state
+  const [nombre, setNombre] = useState('');
+  const [ubicacion, setUbicacion] = useState('');
+  const [responsable, setResponsable] = useState('');
+
+  useEffect(() => {
+    loadViveros();
+  }, []);
+
+  const loadViveros = () => {
+    setLoading(true);
+    viveroService.getViveros().then(data => {
+      setViveros(data);
+      setLoading(false);
+    });
+  };
+
+  const openForm = (vivero?: Vivero) => {
+    if (vivero) {
+      setEditingId(vivero.id);
+      setNombre(vivero.nombre);
+      setUbicacion(vivero.ubicacion);
+      setResponsable(vivero.responsable);
+    } else {
+      setEditingId(null);
+      setNombre('');
+      setUbicacion('');
+      setResponsable('');
+    }
+    setShowForm(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingId) {
+      await viveroService.actualizarVivero(editingId, { nombre, ubicacion, responsable });
+    } else {
+      await viveroService.crearVivero({ nombre, ubicacion, responsable, activo: true });
+    }
+    setShowForm(false);
+    loadViveros();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm("¿Está seguro de eliminar este Vivero? Esta acción no se puede deshacer.")) {
+      await viveroService.eliminarVivero(id);
+      loadViveros();
+    }
+  };
+
+  const handleVerMesones = (idVivero: string) => {
+    navigate(`/mesones?vivero=${idVivero}`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Viveros y Mesones</h1>
+          <p className="text-slate-500 mt-1">Gestión de viveros, su capacidad y distribución.</p>
+        </div>
+        <button 
+          onClick={() => openForm()}
+          className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
+        >
+          <Plus className="w-5 h-5" /> Nuevo Vivero
+        </button>
+      </header>
+
+      {showForm && (
+        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
+          <h2 className="text-xl font-bold text-slate-900 mb-4">
+            {editingId ? 'Editar Vivero' : 'Crear Nuevo Vivero'}
+          </h2>
+          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Nombre</label>
+              <input 
+                required
+                type="text" 
+                value={nombre}
+                onChange={e => setNombre(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Ej. Talca Sur"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Ubicación</label>
+              <input 
+                required
+                type="text" 
+                value={ubicacion}
+                onChange={e => setUbicacion(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Ciudad / Sector"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Responsable</label>
+              <input 
+                required
+                type="text" 
+                value={responsable}
+                onChange={e => setResponsable(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Nombre del encargado"
+              />
+            </div>
+            <div className="md:col-span-3 flex justify-end gap-2 mt-2">
+              <button 
+                type="button" 
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+              >
+                {editingId ? 'Actualizar' : 'Guardar Vivero'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="text-slate-900 animate-pulse">Cargando viveros...</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {viveros.map(vivero => (
+            <div key={vivero.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900">{vivero.nombre}</h3>
+                  <p className="text-xs text-slate-500 font-mono mt-1">{vivero.id}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => openForm(vivero)} className="text-slate-400 hover:text-secondary" title="Editar">
+                    <Edit className="w-5 h-5" />
+                  </button>
+                  <button onClick={() => handleDelete(vivero.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+              
+              <div className="space-y-3 flex-1">
+                <div className="flex items-center gap-3 text-slate-600">
+                  <MapPin className="w-4 h-4 text-slate-400" />
+                  <span className="text-sm">{vivero.ubicacion}</span>
+                </div>
+                <div className="flex items-center gap-3 text-slate-600">
+                  <User className="w-4 h-4 text-slate-400" />
+                  <span className="text-sm">{vivero.responsable}</span>
+                </div>
+                <div className="flex items-center gap-3 text-slate-600">
+                  {vivero.activo ? (
+                    <><CheckCircle className="w-4 h-4 text-primary" /><span className="text-sm text-primary">Activo</span></>
+                  ) : (
+                    <><XCircle className="w-4 h-4 text-red-500" /><span className="text-sm text-red-500">Inactivo</span></>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-border">
+                <button 
+                  onClick={() => handleVerMesones(vivero.id)}
+                  className="w-full flex justify-center items-center gap-2 text-sm font-medium text-primary hover:text-secondary transition-colors"
+                >
+                  Ver Mesones <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+          {viveros.length === 0 && (
+             <div className="col-span-full py-12 text-center text-slate-500">
+               No hay viveros registrados.
+             </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

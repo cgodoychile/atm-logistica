@@ -1,23 +1,33 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Home, Trees, PackageSearch, Users, ClipboardCheck, Settings, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from './lib/utils';
 import Dashboard from './pages/Dashboard';
-import Obras from './pages/Obras';
-import Inventario from './pages/Inventario';
-import Formularios from './pages/Formularios';
-import RRHH from './pages/RRHH';
+import ViverosList from './pages/viveros/ViverosList';
+import Lotes from './pages/viveros/Lotes';
+import Variedades from './pages/viveros/Variedades';
+import Movimientos from './pages/viveros/Movimientos';
+import Mortalidad from './pages/viveros/Mortalidad';
+import Produccion from './pages/viveros/Produccion';
+import Etiquetas from './pages/viveros/Etiquetas';
+import Informes from './pages/viveros/Informes';
+import Mesones from './pages/viveros/Mesones';
+import Bandejas from './pages/viveros/Bandejas';
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
   const links = [
-    { name: 'Dashboard Principal', path: '/', icon: <Home className="w-5 h-5" /> },
-    { name: 'Gestión de Obras', path: '/obras', icon: <Trees className="w-5 h-5" /> },
-    { name: 'Inventario y Logística', path: '/inventario', icon: <PackageSearch className="w-5 h-5" /> },
-    { name: 'Formularios Terreno', path: '/formularios', icon: <ClipboardCheck className="w-5 h-5" /> },
-    { name: 'Recursos Humanos', path: '/rrhh', icon: <Users className="w-5 h-5" /> },
+    { name: 'Dashboard KPI', path: '/', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { name: 'Viveros y Mesones', path: '/viveros', icon: <Trees className="w-5 h-5" /> },
+    { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-5 h-5" /> },
+    { name: 'Variedades', path: '/variedades', icon: <Leaf className="w-5 h-5" /> },
+    { name: 'Movimientos', path: '/movimientos', icon: <ArrowRightLeft className="w-5 h-5" /> },
+    { name: 'Mortalidad', path: '/mortalidad', icon: <AlertTriangle className="w-5 h-5" /> },
+    { name: 'Producción', path: '/produccion', icon: <Factory className="w-5 h-5" /> },
+    { name: 'Etiquetas Zebra', path: '/etiquetas', icon: <Tags className="w-5 h-5" /> },
+    { name: 'Informes', path: '/informes', icon: <FileText className="w-5 h-5" /> },
   ];
 
   return (
@@ -41,8 +51,8 @@ function Layout({ children }: { children: React.ReactNode }) {
               <img src="/logo.png" alt="ATM Logo" className="w-8 h-8 object-contain" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">ATM</h1>
-              <p className="text-[10px] uppercase text-primary/80 font-black tracking-widest">Logística Forestal</p>
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">ATM</h1>
+              <p className="text-[10px] uppercase text-primary font-black tracking-widest">Logística Forestal</p>
             </div>
           </div>
         </div>
@@ -58,8 +68,8 @@ function Layout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium",
                   isActive 
-                    ? "bg-primary/20 text-accent border border-primary/30 shadow-[0_0_15px_rgba(46,204,113,0.1)]" 
-                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                    ? "bg-primary/10 text-primary border border-primary/30 shadow-[0_0_15px_rgba(150,190,31,0.15)]" 
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
                 {link.icon}
@@ -70,10 +80,10 @@ function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-border space-y-2">
-          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white font-medium">
+          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium">
             <Settings className="w-5 h-5" /> Configuración
           </button>
-          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-400 hover:bg-red-500/10 hover:text-red-300 font-medium">
+          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium">
             <LogOut className="w-5 h-5" /> Cerrar Sesión
           </button>
         </div>
@@ -82,16 +92,16 @@ function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/50 backdrop-blur-md">
+        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/80 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="bg-white p-1 rounded text-white">
+            <div className="bg-transparent p-1 rounded">
               <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain" />
             </div>
-            <h1 className="text-lg font-bold text-white tracking-tight">ATM</h1>
+            <h1 className="text-lg font-bold text-slate-900 tracking-tight">ATM</h1>
           </div>
           <button 
             onClick={() => setSidebarOpen(true)}
-            className="p-2 bg-slate-800 rounded-lg text-white"
+            className="p-2 bg-slate-100 rounded-lg text-slate-900"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -111,10 +121,16 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/obras" element={<Obras />} />
-          <Route path="/inventario" element={<Inventario />} />
-          <Route path="/formularios" element={<Formularios />} />
-          <Route path="/rrhh" element={<RRHH />} />
+          <Route path="/viveros" element={<ViverosList />} />
+          <Route path="/lotes" element={<Lotes />} />
+          <Route path="/variedades" element={<Variedades />} />
+          <Route path="/movimientos" element={<Movimientos />} />
+          <Route path="/mortalidad" element={<Mortalidad />} />
+          <Route path="/produccion" element={<Produccion />} />
+          <Route path="/etiquetas" element={<Etiquetas />} />
+          <Route path="/informes" element={<Informes />} />
+          <Route path="/mesones" element={<Mesones />} />
+          <Route path="/bandejas" element={<Bandejas />} />
         </Routes>
       </Layout>
     </Router>

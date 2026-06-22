@@ -1,0 +1,219 @@
+import { useState, useEffect } from 'react';
+import { Plus, CheckSquare, Edit, Trash2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { viveroService, type Meson, type Vivero } from '../../lib/api/viveroService';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+
+export default function Mesones() {
+  const [searchParams] = useSearchParams();
+  const idViveroParam = searchParams.get('vivero');
+  const navigate = useNavigate();
+
+  const [mesones, setMesones] = useState<Meson[]>([]);
+  const [viveros, setViveros] = useState<Vivero[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  
+  // Form state
+  const [nombre, setNombre] = useState('');
+  const [capacidadBandejas, setCapacidadBandejas] = useState<number>(0);
+  const [idVivero, setIdVivero] = useState(idViveroParam || '');
+
+  useEffect(() => {
+    loadData();
+  }, [idViveroParam]);
+
+  const loadData = async () => {
+    setLoading(true);
+    const [mesonesData, viverosData] = await Promise.all([
+      viveroService.getMesones(idViveroParam || undefined),
+      viveroService.getViveros()
+    ]);
+    setMesones(mesonesData);
+    setViveros(viverosData);
+    if (idViveroParam && !idVivero) {
+      setIdVivero(idViveroParam);
+    }
+    setLoading(false);
+  };
+
+  const openForm = (meson?: Meson) => {
+    if (meson) {
+      setEditingId(meson.id);
+      setNombre(meson.nombre);
+      setCapacidadBandejas(meson.capacidadBandejas);
+      setIdVivero(meson.idVivero);
+    } else {
+      setEditingId(null);
+      setNombre('');
+      setCapacidadBandejas(0);
+      setIdVivero(idViveroParam || '');
+    }
+    setShowForm(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingId) {
+      await viveroService.actualizarMeson(editingId, { nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+    } else {
+      await viveroService.crearMeson({ nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+    }
+    setShowForm(false);
+    loadData();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm("¿Está seguro de eliminar este Mesón?")) {
+      await viveroService.eliminarMeson(id);
+      loadData();
+    }
+  };
+
+  const handleVerBandejas = (idMeson: string) => {
+    navigate(`/bandejas?meson=${idMeson}`);
+  };
+
+  const viveroActual = idViveroParam ? viveros.find(v => v.id === idViveroParam) : null;
+
+  return (
+    <div className="space-y-6">
+      <header className="flex justify-between items-center mb-8">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <button onClick={() => navigate('/viveros')} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1 text-sm font-medium">
+              <ArrowLeft className="w-4 h-4" /> Volver a Viveros
+            </button>
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            {viveroActual ? `Mesones de ${viveroActual.nombre}` : 'Todos los Mesones'}
+          </h1>
+          <p className="text-slate-500 mt-1">Gestión de la infraestructura y capacidad de bandejas.</p>
+        </div>
+        <button 
+          onClick={() => openForm()}
+          className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
+        >
+          <Plus className="w-5 h-5" /> Nuevo Mesón
+        </button>
+      </header>
+
+      {showForm && (
+        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
+          <h2 className="text-xl font-bold text-slate-900 mb-4">
+            {editingId ? 'Editar Mesón' : 'Crear Nuevo Mesón'}
+          </h2>
+          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Vivero Asignado</label>
+              <select 
+                required
+                value={idVivero}
+                onChange={e => setIdVivero(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                disabled={!!idViveroParam && !editingId} // Bloquear si viene predefinido por url y es nuevo
+              >
+                <option value="">Seleccione vivero...</option>
+                {viveros.map(v => (
+                  <option key={v.id} value={v.id}>{v.nombre}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Nombre del Mesón</label>
+              <input 
+                required
+                type="text" 
+                value={nombre}
+                onChange={e => setNombre(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Ej. Mesón A-01"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Capacidad (Bandejas)</label>
+              <input 
+                required
+                type="number" 
+                min="1"
+                value={capacidadBandejas || ''}
+                onChange={e => setCapacidadBandejas(Number(e.target.value))}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                placeholder="Ej. 250"
+              />
+            </div>
+            
+            <div className="md:col-span-3 flex justify-end gap-2 mt-2">
+              <button 
+                type="button" 
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+              >
+                {editingId ? 'Actualizar' : 'Guardar Mesón'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="text-slate-900 animate-pulse">Cargando mesones...</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {mesones.map(meson => (
+            <div key={meson.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900">{meson.nombre}</h3>
+                  <p className="text-xs text-slate-500 font-mono mt-1">{meson.id}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => openForm(meson)} className="text-slate-400 hover:text-secondary" title="Editar">
+                    <Edit className="w-5 h-5" />
+                  </button>
+                  <button onClick={() => handleDelete(meson.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+              
+              <div className="space-y-3 flex-1">
+                <div className="flex items-center gap-3 text-slate-600">
+                  <CheckSquare className="w-4 h-4 text-slate-400" />
+                  <span className="text-sm">Capacidad: <strong>{meson.capacidadBandejas}</strong> bandejas</span>
+                </div>
+                {!idViveroParam && (
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600 font-medium">
+                      {viveros.find(v => v.id === meson.idVivero)?.nombre || 'Vivero Desconocido'}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-border">
+                <button 
+                  onClick={() => handleVerBandejas(meson.id)}
+                  className="w-full flex justify-center items-center gap-2 text-sm font-medium text-primary hover:text-secondary transition-colors"
+                >
+                  Ver Bandejas Asignadas <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+          {mesones.length === 0 && (
+             <div className="col-span-full py-12 text-center text-slate-500">
+               No hay mesones registrados{idViveroParam && ' en este vivero'}.
+             </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

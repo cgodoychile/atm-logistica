@@ -1,0 +1,206 @@
+import { useState, useEffect } from 'react';
+import { AlertTriangle, Plus } from 'lucide-react';
+import { viveroService, type Mortalidad, type Lote } from '../../lib/api/viveroService';
+
+export default function Mortalidad() {
+  const [mortalidadList, setMortalidadList] = useState<Mortalidad[]>([]);
+  const [lotes, setLotes] = useState<Lote[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  
+  // Form state
+  const [idLote, setIdLote] = useState('');
+  const [cantidad, setCantidad] = useState<number>(0);
+  const [tipoMuerte, setTipoMuerte] = useState('Hongo');
+  const [observacion, setObservacion] = useState('');
+  const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    const [morData, lotesData] = await Promise.all([
+      viveroService.getMortalidad(),
+      viveroService.getLotes()
+    ]);
+    setMortalidadList(morData);
+    setLotes(lotesData);
+    setLoading(false);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!idLote) return;
+    
+    await viveroService.registrarMortalidad({
+      idLote,
+      fecha,
+      cantidad: Number(cantidad),
+      tipoMuerte,
+      observacion
+    });
+
+    // TODO: Ideally subtract from Bandejas plantasActuales under this lote, 
+    // but simplified for now as per mock data
+
+    setShowForm(false);
+    setIdLote('');
+    setCantidad(0);
+    setObservacion('');
+    loadData();
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Control de Mortalidad</h1>
+          <p className="text-slate-500 mt-1">Registro de bajas y diagnóstico de causas.</p>
+        </div>
+        <button 
+          onClick={() => setShowForm(!showForm)}
+          className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition-colors shadow-sm"
+        >
+          <Plus className="w-5 h-5" /> Registrar Baja
+        </button>
+      </header>
+
+      {showForm && (
+        <div className="bg-surface border border-red-200 p-6 rounded-2xl mb-6 shadow-sm">
+          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-red-500" /> Registrar Nueva Baja
+          </h2>
+          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Fecha de Detección</label>
+              <input 
+                required
+                type="date" 
+                value={fecha}
+                onChange={e => setFecha(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Lote Afectado</label>
+              <select 
+                required
+                value={idLote}
+                onChange={e => setIdLote(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+              >
+                <option value="">Seleccione lote...</option>
+                {lotes.map(l => (
+                  <option key={l.id} value={l.id}>{l.id} (Siembra: {l.fechaSiembra})</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Cantidad de Plantas</label>
+              <input 
+                required
+                type="number" 
+                min="1"
+                value={cantidad || ''}
+                onChange={e => setCantidad(Number(e.target.value))}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                placeholder="Ej. 15"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Causa de Muerte</label>
+              <select 
+                required
+                value={tipoMuerte}
+                onChange={e => setTipoMuerte(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+              >
+                <option value="Hongo">Hongo / Enfermedad</option>
+                <option value="Sequía">Falta de Riego (Sequía)</option>
+                <option value="Ahogamiento">Exceso de Riego (Ahogamiento)</option>
+                <option value="Daño Mecánico">Daño Mecánico / Animales</option>
+                <option value="Helada">Helada / Temperatura</option>
+                <option value="Desconocida">Desconocida</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2 lg:col-span-2">
+              <label className="block text-sm font-medium text-slate-600 mb-1">Observaciones</label>
+              <input 
+                type="text" 
+                value={observacion}
+                onChange={e => setObservacion(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                placeholder="Detalles adicionales (opcional)"
+              />
+            </div>
+
+            <div className="md:col-span-full flex justify-end gap-2 mt-4 pt-4 border-t border-slate-200">
+              <button 
+                type="button" 
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors shadow-sm"
+              >
+                Registrar Baja
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="text-slate-900 animate-pulse">Cargando registros...</div>
+      ) : (
+        <div className="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
+          <table className="w-full text-left text-sm text-slate-600">
+            <thead className="bg-slate-50 text-slate-500 uppercase font-medium text-xs border-b border-border">
+              <tr>
+                <th className="px-6 py-4">ID Registro</th>
+                <th className="px-6 py-4">Fecha</th>
+                <th className="px-6 py-4">Lote</th>
+                <th className="px-6 py-4 text-right">Cantidad</th>
+                <th className="px-6 py-4">Causa</th>
+                <th className="px-6 py-4">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {mortalidadList.map(mor => (
+                <tr key={mor.id} className="hover:bg-slate-50 transition-colors">
+                  <td className="px-6 py-4 font-mono text-slate-500 text-xs">{mor.id}</td>
+                  <td className="px-6 py-4 font-medium text-slate-900">{mor.fecha}</td>
+                  <td className="px-6 py-4 font-mono font-bold text-primary">{mor.idLote}</td>
+                  <td className="px-6 py-4 text-right font-bold text-red-500">{mor.cantidad} bajas</td>
+                  <td className="px-6 py-4">
+                    <span className="bg-red-50 text-red-600 px-2 py-1 rounded-md text-xs font-medium border border-red-100">
+                      {mor.tipoMuerte}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-slate-500 text-xs">{mor.observacion || '-'}</td>
+                </tr>
+              ))}
+              {mortalidadList.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                    No hay registros de mortalidad.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
