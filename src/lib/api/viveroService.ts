@@ -270,6 +270,56 @@ export const viveroService = {
     let muertas = sembradas - vivas;
     let supervivencia = sembradas > 0 ? ((vivas / sembradas) * 100).toFixed(1) : 0;
 
+    const lotes = cacheData.lotes || [];
+    const mortalidadData = cacheData.mortalidad || [];
+    const movimientos = cacheData.movimientos || [];
+
+    // Generar alertas dinámicas basadas en datos reales
+    const alertas = [];
+    
+    // 1. Último Lote Sembrado
+    if (lotes.length > 0) {
+      const lastLote = lotes[lotes.length - 1];
+      alertas.push({
+        title: "Nuevo Lote Sembrado",
+        time: lastLote.fechaSiembra, // Formato YYYY-MM-DD
+        type: "info",
+        desc: `Cantidad: ${lastLote.cantidadInicial}`
+      });
+    }
+
+    // 2. Última Mortalidad Registrada
+    if (mortalidadData.length > 0) {
+      const lastMort = mortalidadData[mortalidadData.length - 1];
+      alertas.push({
+        title: "Registro de Mortalidad",
+        time: lastMort.fecha,
+        type: lastMort.cantidad > 100 ? "danger" : "warning",
+        desc: `Causa: ${lastMort.tipoMuerte} (${lastMort.cantidad} plantas)`
+      });
+    }
+
+    // 3. Último Movimiento
+    if (movimientos.length > 0) {
+      const lastMov = movimientos[movimientos.length - 1];
+      alertas.push({
+        title: "Movimiento de Bandejas",
+        time: lastMov.fecha,
+        type: "info",
+        desc: `Realizado por: ${lastMov.usuario || 'Sistema'}`
+      });
+    }
+
+    // Si no hay alertas, poner una por defecto
+    if (alertas.length === 0) {
+      alertas.push({
+        title: "Sistema Iniciado",
+        time: new Date().toISOString().split('T')[0],
+        type: "info",
+        desc: "Monitoreo activo"
+      });
+    }
+
     return {
       produccion: {
         sembradas,
@@ -287,7 +337,8 @@ export const viveroService = {
         causasPrincipales: [
           { causa: 'General', cantidad: muertas },
         ]
-      }
+      },
+      alertas: alertas.slice(-3).reverse() // Tomar las 3 más recientes
     };
   }
 };

@@ -137,11 +137,7 @@ export default function Dashboard() {
         <div className="bg-surface border border-border rounded-2xl p-6">
           <h3 className="text-lg font-bold text-slate-900 mb-4">Alertas Recientes</h3>
           <div className="space-y-4">
-            {[
-              { title: "Brote de Hongo", time: "Hace 2h", type: "danger", desc: "Mesón B, Talca Norte" },
-              { title: "Capacidad Mesón Crítica", time: "Hace 4h", type: "warning", desc: "Mesón A-03 al 98%" },
-              { title: "Nuevo Lote Sembrado", time: "Hace 1d", type: "info", desc: "Lote LOT000002" },
-            ].map((alert, i) => (
+            {(stats.alertas || []).map((alert: any, i: number) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-border">
                 <div className={`w-2 h-2 mt-1.5 rounded-full ${alert.type === 'warning' ? 'bg-secondary' : alert.type === 'danger' ? 'bg-red-500' : 'bg-blue-500'}`} />
                 <div className="flex-1">
