@@ -1,4 +1,12 @@
 // Interfaces basadas en la estructura de Google Sheets
+export interface Usuario {
+  id: string;
+  nombre: string;
+  pin: string;
+  rol: string;
+  activo: boolean;
+}
+
 export interface Vivero {
   id: string; // VIV001
   nombre: string;
@@ -68,6 +76,11 @@ export interface Crecimiento {
 // ==========================================
 // MOCK DATA
 // ==========================================
+let mockUsuarios: Usuario[] = [
+  { id: 'USR001', nombre: 'Administrador', pin: '1234', rol: 'Admin', activo: true },
+  { id: 'USR002', nombre: 'Operario Terreno', pin: '9999', rol: 'Operario', activo: true },
+];
+
 let mockViveros: Vivero[] = [
   { id: 'VIV001', nombre: 'Talca Norte', ubicacion: 'Talca', responsable: 'Juan Perez', activo: true },
   { id: 'VIV002', nombre: 'Constitución', ubicacion: 'Constitución', responsable: 'Ana Gómez', activo: true },
@@ -106,6 +119,16 @@ let mockCrecimientos: Crecimiento[] = [];
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export const viveroService = {
+  // AUTH
+  login: async (pin: string): Promise<Omit<Usuario, 'pin'>> => {
+    await delay(600);
+    const user = mockUsuarios.find(u => u.pin === pin && u.activo);
+    if (!user) throw new Error("PIN incorrecto o usuario inactivo.");
+    
+    const { pin: _, ...userWithoutPin } = user;
+    return userWithoutPin;
+  },
+
   // GETTERS
   getViveros: async (): Promise<Vivero[]> => { await delay(300); return [...mockViveros]; },
   getMesones: async (idVivero?: string): Promise<Meson[]> => { 

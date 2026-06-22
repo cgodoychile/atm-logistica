@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from './lib/utils';
@@ -13,10 +13,22 @@ import Etiquetas from './pages/viveros/Etiquetas';
 import Informes from './pages/viveros/Informes';
 import Mesones from './pages/viveros/Mesones';
 import Bandejas from './pages/viveros/Bandejas';
+import Login from './pages/Login';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="animate-pulse text-primary font-bold">Cargando ATM...</div></div>;
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useAuth();
 
   const links = [
     { name: 'Dashboard KPI', path: '/', icon: <LayoutDashboard className="w-5 h-5" /> },
@@ -80,10 +92,20 @@ function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-border space-y-2">
+          {user && (
+            <div className="px-4 py-2 mb-2 bg-slate-50 rounded-lg border border-slate-100">
+              <p className="text-xs text-slate-500 font-medium">Sesión actual:</p>
+              <p className="text-sm font-bold text-slate-900 truncate">{user.nombre}</p>
+              <p className="text-xs font-bold text-primary">{user.rol}</p>
+            </div>
+          )}
           <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium">
             <Settings className="w-5 h-5" /> Configuración
           </button>
-          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium">
+          <button 
+            onClick={() => logout()}
+            className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium"
+          >
             <LogOut className="w-5 h-5" /> Cerrar Sesión
           </button>
         </div>
@@ -117,23 +139,32 @@ function Layout({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
-    <Router>
-      <Layout>
+    <AuthProvider>
+      <Router>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/viveros" element={<ViverosList />} />
-          <Route path="/lotes" element={<Lotes />} />
-          <Route path="/variedades" element={<Variedades />} />
-          <Route path="/movimientos" element={<Movimientos />} />
-          <Route path="/mortalidad" element={<Mortalidad />} />
-          <Route path="/produccion" element={<Produccion />} />
-          <Route path="/etiquetas" element={<Etiquetas />} />
-          <Route path="/informes" element={<Informes />} />
-          <Route path="/mesones" element={<Mesones />} />
-          <Route path="/bandejas" element={<Bandejas />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/*" element={
+            <ProtectedRoute>
+              <Layout>
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/viveros" element={<ViverosList />} />
+                  <Route path="/lotes" element={<Lotes />} />
+                  <Route path="/variedades" element={<Variedades />} />
+                  <Route path="/movimientos" element={<Movimientos />} />
+                  <Route path="/mortalidad" element={<Mortalidad />} />
+                  <Route path="/produccion" element={<Produccion />} />
+                  <Route path="/etiquetas" element={<Etiquetas />} />
+                  <Route path="/informes" element={<Informes />} />
+                  <Route path="/mesones" element={<Mesones />} />
+                  <Route path="/bandejas" element={<Bandejas />} />
+                </Routes>
+              </Layout>
+            </ProtectedRoute>
+          } />
         </Routes>
-      </Layout>
-    </Router>
+      </Router>
+    </AuthProvider>
   );
 }
 
