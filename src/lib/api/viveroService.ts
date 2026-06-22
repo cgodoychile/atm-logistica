@@ -2,7 +2,7 @@
 // CONFIGURACIÓN DE CONEXIÓN
 // ==========================================
 // TODO: Reemplaza esta URL con la que te entregue Google al "Implementar como Aplicación Web"
-export const GAS_URL = "TU_URL_DE_APPS_SCRIPT_AQUI";
+export const GAS_URL = "https://script.google.com/macros/s/AKfycbyLdWUBU0CUOAnIaZyDwT0L2bA9dKxzuoaihNubChyX_iBl5dDt-gk-XfuJqX1lPijfIg/exec";
 
 // Interfaces
 export interface Usuario {
