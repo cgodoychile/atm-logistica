@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { Plus, MapPin, User, CheckCircle, XCircle, Edit, Trash2, ArrowRight } from 'lucide-react';
 import { viveroService, type Vivero } from '../../lib/api/viveroService';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 export default function ViverosList() {
   const [viveros, setViveros] = useState<Vivero[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   
   // Form state
@@ -44,19 +46,33 @@ export default function ViverosList() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      await viveroService.actualizarVivero(editingId, { nombre, ubicacion, responsable });
-    } else {
-      await viveroService.crearVivero({ nombre, ubicacion, responsable, activo: true });
+    setIsSubmitting(true);
+    try {
+      if (editingId) {
+        await viveroService.actualizarVivero(editingId, { nombre, ubicacion, responsable });
+        toast.success('Vivero actualizado correctamente');
+      } else {
+        await viveroService.crearVivero({ nombre, ubicacion, responsable, activo: true });
+        toast.success('Vivero creado correctamente');
+      }
+      setShowForm(false);
+      loadViveros();
+    } catch (error: any) {
+      toast.error(error.message || 'Error al guardar el vivero');
+    } finally {
+      setIsSubmitting(false);
     }
-    setShowForm(false);
-    loadViveros();
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar este Vivero? Esta acción no se puede deshacer.")) {
-      await viveroService.eliminarVivero(id);
-      loadViveros();
+      try {
+        await viveroService.eliminarVivero(id);
+        toast.success('Vivero eliminado');
+        loadViveros();
+      } catch (error: any) {
+        toast.error('Error al eliminar');
+      }
     }
   };
 
@@ -128,9 +144,10 @@ export default function ViverosList() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
-                {editingId ? 'Actualizar' : 'Guardar Vivero'}
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Vivero')}
               </button>
             </div>
           </form>

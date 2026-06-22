@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Leaf, Plus, CheckCircle, XCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { viveroService, type Variedad } from '../../lib/api/viveroService';
 
 export default function Variedades() {
   const [variedades, setVariedades] = useState<Variedad[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
   const [nombre, setNombre] = useState('');
@@ -25,12 +27,20 @@ export default function Variedades() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await viveroService.crearVariedad({ nombre, especie, activa });
-    setShowForm(false);
-    setNombre('');
-    setEspecie('Nativo');
-    setActiva(true);
-    loadData();
+    setIsSubmitting(true);
+    try {
+      await viveroService.crearVariedad({ nombre, especie, activa });
+      toast.success('Variedad guardada correctamente');
+      setShowForm(false);
+      setNombre('');
+      setEspecie('Nativo');
+      setActiva(true);
+      loadData();
+    } catch (error: any) {
+      toast.error('Error al guardar variedad');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -97,9 +107,10 @@ export default function Variedades() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                Guardar Variedad
+                {isSubmitting ? 'Guardando...' : 'Guardar Variedad'}
               </button>
             </div>
           </form>

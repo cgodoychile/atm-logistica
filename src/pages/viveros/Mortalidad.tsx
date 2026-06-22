@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { viveroService, type Mortalidad, type Lote } from '../../lib/api/viveroService';
 
 export default function Mortalidad() {
@@ -7,6 +8,7 @@ export default function Mortalidad() {
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
   const [idLote, setIdLote] = useState('');
@@ -33,23 +35,26 @@ export default function Mortalidad() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!idLote) return;
-    
-    await viveroService.registrarMortalidad({
-      idLote,
-      fecha,
-      cantidad: Number(cantidad),
-      tipoMuerte,
-      observacion
-    });
-
-    // TODO: Ideally subtract from Bandejas plantasActuales under this lote, 
-    // but simplified for now as per mock data
-
-    setShowForm(false);
-    setIdLote('');
-    setCantidad(0);
-    setObservacion('');
-    loadData();
+    setIsSubmitting(true);
+    try {
+      await viveroService.registrarMortalidad({
+        idLote,
+        fecha,
+        cantidad: Number(cantidad),
+        tipoMuerte,
+        observacion
+      });
+      toast.success('Baja registrada correctamente');
+      setShowForm(false);
+      setIdLote('');
+      setCantidad(0);
+      setObservacion('');
+      loadData();
+    } catch (error: any) {
+      toast.error('Error al registrar baja');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -151,9 +156,10 @@ export default function Mortalidad() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors shadow-sm"
               >
-                Registrar Baja
+                {isSubmitting ? 'Guardando...' : 'Registrar Baja'}
               </button>
             </div>
           </form>

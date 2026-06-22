@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, TrendingUp } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { viveroService, type Crecimiento, type Lote } from '../../lib/api/viveroService';
 
 export default function Produccion() {
@@ -7,6 +8,7 @@ export default function Produccion() {
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
   const [idLote, setIdLote] = useState('');
@@ -33,21 +35,27 @@ export default function Produccion() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!idLote) return;
-    
-    await viveroService.registrarCrecimiento({
-      idLote,
-      fecha,
-      alturaPromedio: Number(alturaPromedio),
-      diametro: Number(diametro),
-      observacion
-    });
-
-    setShowForm(false);
-    setIdLote('');
-    setAlturaPromedio(0);
-    setDiametro(0);
-    setObservacion('');
-    loadData();
+    setIsSubmitting(true);
+    try {
+      await viveroService.registrarCrecimiento({
+        idLote,
+        fecha,
+        alturaPromedio: Number(alturaPromedio),
+        diametro: Number(diametro),
+        observacion
+      });
+      toast.success('Muestra registrada correctamente');
+      setShowForm(false);
+      setIdLote('');
+      setAlturaPromedio(0);
+      setDiametro(0);
+      setObservacion('');
+      loadData();
+    } catch (error: any) {
+      toast.error('Error al registrar muestra');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -147,9 +155,10 @@ export default function Produccion() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                Registrar Medición
+                {isSubmitting ? 'Guardando...' : 'Registrar Medición'}
               </button>
             </div>
           </form>

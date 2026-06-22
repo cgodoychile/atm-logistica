@@ -83,7 +83,7 @@ export interface Crecimiento {
 // AYUDANTE DE PETICIONES HTTP A GOOGLE
 // ==========================================
 async function fetchGAS(action: string, payload: any = {}) {
-  if (GAS_URL === "TU_URL_DE_APPS_SCRIPT_AQUI") {
+  if ((GAS_URL as string) === "TU_URL_DE_APPS_SCRIPT_AQUI") {
     console.warn(`[Modo Desconectado] Acción: ${action}`);
     throw new Error("Falta configurar la URL de Google Apps Script en viveroService.ts");
   }

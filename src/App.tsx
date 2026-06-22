@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from './lib/utils';
@@ -140,6 +141,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 function App() {
   return (
     <AuthProvider>
+      <Toaster position="top-right" />
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />

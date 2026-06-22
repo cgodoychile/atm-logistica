@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowRightLeft, Plus } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { viveroService, type Movimiento, type Bandeja, type Meson } from '../../lib/api/viveroService';
 
 export default function Movimientos() {
@@ -8,6 +9,7 @@ export default function Movimientos() {
   const [mesones, setMesones] = useState<Meson[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
   const [idBandeja, setIdBandeja] = useState('');
@@ -43,18 +45,25 @@ export default function Movimientos() {
       return;
     }
 
-    await viveroService.registrarMovimiento({
-      idBandeja,
-      desdeMeson: currentMeson.id,
-      haciaMeson,
-      fecha,
-      usuario: 'Usuario Actual' // TODO: Get from auth
-    });
-
-    setShowForm(false);
-    setIdBandeja('');
-    setHaciaMeson('');
-    loadData();
+    setIsSubmitting(true);
+    try {
+      await viveroService.registrarMovimiento({
+        idBandeja,
+        desdeMeson: currentMeson.id,
+        haciaMeson,
+        fecha,
+        usuario: 'Usuario Actual' // TODO: Get from auth
+      });
+      toast.success('Movimiento registrado correctamente');
+      setShowForm(false);
+      setIdBandeja('');
+      setHaciaMeson('');
+      loadData();
+    } catch (error: any) {
+      toast.error('Error al registrar movimiento');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getMesonName = (id: string) => mesones.find(m => m.id === id)?.nombre || id;
@@ -139,9 +148,10 @@ export default function Movimientos() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                Registrar Movimiento
+                {isSubmitting ? 'Guardando...' : 'Registrar Movimiento'}
               </button>
             </div>
           </form>

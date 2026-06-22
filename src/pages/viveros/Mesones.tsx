@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, CheckSquare, Edit, Trash2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { viveroService, type Meson, type Vivero } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 export default function Mesones() {
   const [searchParams] = useSearchParams();
@@ -13,6 +14,7 @@ export default function Mesones() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
   const [nombre, setNombre] = useState('');
@@ -54,19 +56,33 @@ export default function Mesones() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      await viveroService.actualizarMeson(editingId, { nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
-    } else {
-      await viveroService.crearMeson({ nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+    setIsSubmitting(true);
+    try {
+      if (editingId) {
+        await viveroService.actualizarMeson(editingId, { nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+        toast.success('Mesón actualizado');
+      } else {
+        await viveroService.crearMeson({ nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+        toast.success('Mesón creado');
+      }
+      setShowForm(false);
+      loadData();
+    } catch (error: any) {
+      toast.error(error.message || 'Error al guardar');
+    } finally {
+      setIsSubmitting(false);
     }
-    setShowForm(false);
-    loadData();
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar este Mesón?")) {
-      await viveroService.eliminarMeson(id);
-      loadData();
+      try {
+        await viveroService.eliminarMeson(id);
+        toast.success('Mesón eliminado');
+        loadData();
+      } catch (error: any) {
+        toast.error('Error al eliminar');
+      }
     }
   };
 
@@ -153,9 +169,10 @@ export default function Mesones() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
-                {editingId ? 'Actualizar' : 'Guardar Mesón'}
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Mesón')}
               </button>
             </div>
           </form>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Grid3X3, Edit, Trash2, ArrowLeft } from 'lucide-react';
 import { viveroService, type Bandeja, type Meson, type Lote, type Variedad } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 export default function Bandejas() {
   const [searchParams] = useSearchParams();
@@ -14,6 +15,7 @@ export default function Bandejas() {
   const [variedades, setVariedades] = useState<Variedad[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   
   // Form state
@@ -66,7 +68,9 @@ export default function Bandejas() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
+        setIsSubmitting(true);
+    try {
+if (editingId) {
       await viveroService.actualizarBandeja(editingId, { 
         idMeson, idLote, celdas: Number(celdas), plantasActuales: Number(plantasActuales), fechaIngreso 
       });
@@ -75,14 +79,26 @@ export default function Bandejas() {
         idMeson, idLote, celdas: Number(celdas), plantasActuales: Number(plantasActuales), fechaIngreso 
       });
     }
-    setShowForm(false);
+          toast.success('Guardado correctamente');
+      setShowForm(false);
     loadData();
+  
+    } catch (error: any) {
+      toast.error(error.message || 'Error al guardar');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar esta Bandeja?")) {
-      await viveroService.eliminarBandeja(id);
+            try {
+await viveroService.eliminarBandeja(id);
       loadData();
+        toast.success('Eliminado correctamente');
+      } catch (error: any) {
+        toast.error('Error al eliminar');
+      }
     }
   };
 
@@ -197,9 +213,10 @@ export default function Bandejas() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                {editingId ? 'Actualizar' : 'Guardar Bandeja'}
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Bandeja')}
               </button>
             </div>
           </form>

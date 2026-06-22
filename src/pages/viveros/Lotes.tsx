@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Boxes, Leaf, Calendar, Edit, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { viveroService, type Lote, type Variedad } from '../../lib/api/viveroService';
 
 export default function Lotes() {
@@ -7,6 +8,7 @@ export default function Lotes() {
   const [variedades, setVariedades] = useState<Variedad[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   
   // Form state
@@ -56,48 +58,63 @@ export default function Lotes() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     let finalVariedadId = idVariedad;
+    setIsSubmitting(true);
 
-    if (isNewVariedad && nuevaVariedadNombre) {
-      const nueva = await viveroService.crearVariedad({
-        nombre: nuevaVariedadNombre,
-        especie: nuevaVariedadEspecie,
-        activa: true
-      });
-      finalVariedadId = nueva.id;
-      setVariedades([...variedades, nueva]);
+    try {
+      if (isNewVariedad && nuevaVariedadNombre) {
+        const nueva = await viveroService.crearVariedad({
+          nombre: nuevaVariedadNombre,
+          especie: nuevaVariedadEspecie,
+          activa: true
+        });
+        finalVariedadId = nueva.id;
+        setVariedades([...variedades, nueva]);
+      }
+
+      if (!finalVariedadId) {
+        toast.error('Debe seleccionar o crear una variedad');
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (editingId) {
+        await viveroService.actualizarLote(editingId, { 
+          fechaSiembra, 
+          idVariedad: finalVariedadId, 
+          cantidadInicial: Number(cantidadInicial), 
+          observaciones 
+        });
+        toast.success('Lote actualizado correctamente');
+      } else {
+        await viveroService.crearLote({ 
+          fechaSiembra, 
+          idVariedad: finalVariedadId, 
+          cantidadInicial: Number(cantidadInicial), 
+          observaciones 
+        });
+        toast.success('Lote creado correctamente');
+      }
+
+      setShowForm(false);
+      setIsNewVariedad(false);
+      setNuevaVariedadNombre('');
+      loadData();
+    } catch (error: any) {
+      toast.error(error.message || 'Error al guardar el lote');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    if (!finalVariedadId) {
-      alert('Debe seleccionar o crear una variedad');
-      return;
-    }
-
-    if (editingId) {
-      await viveroService.actualizarLote(editingId, { 
-        fechaSiembra, 
-        idVariedad: finalVariedadId, 
-        cantidadInicial: Number(cantidadInicial), 
-        observaciones 
-      });
-    } else {
-      await viveroService.crearLote({ 
-        fechaSiembra, 
-        idVariedad: finalVariedadId, 
-        cantidadInicial: Number(cantidadInicial), 
-        observaciones 
-      });
-    }
-
-    setShowForm(false);
-    setIsNewVariedad(false);
-    setNuevaVariedadNombre('');
-    loadData();
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar este Lote?")) {
-      await viveroService.eliminarLote(id);
+            try {
+await viveroService.eliminarLote(id);
       loadData();
+        toast.success('Eliminado correctamente');
+      } catch (error: any) {
+        toast.error('Error al eliminar');
+      }
     }
   };
 
@@ -222,9 +239,10 @@ export default function Lotes() {
               </button>
               <button 
                 type="submit" 
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                disabled={isSubmitting}
+                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                {editingId ? 'Actualizar' : 'Registrar Lote'}
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Registrar Lote')}
               </button>
             </div>
           </form>
