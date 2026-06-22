@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Factory, Plus, TrendingUp } from 'lucide-react';
+import { Plus, TrendingUp } from 'lucide-react';
 import { viveroService, type Crecimiento, type Lote } from '../../lib/api/viveroService';
 
 export default function Produccion() {

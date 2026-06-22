@@ -1,4 +1,4 @@
-import { Package, TrendingUp, AlertTriangle, CheckCircle2, Trees, Droplets, Factory } from "lucide-react";
+import { TrendingUp, AlertTriangle, CheckCircle2, Trees, Factory } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEffect, useState } from 'react';
 import { viveroService } from '../lib/api/viveroService';

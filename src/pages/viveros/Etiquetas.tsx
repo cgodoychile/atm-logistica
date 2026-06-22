@@ -6,7 +6,6 @@ export default function Etiquetas() {
   const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [variedades, setVariedades] = useState<Variedad[]>([]);
-  const [loading, setLoading] = useState(true);
   
   // Selection
   const [idBandeja, setIdBandeja] = useState('');
@@ -17,7 +16,6 @@ export default function Etiquetas() {
   }, []);
 
   const loadData = async () => {
-    setLoading(true);
     const [bandData, lotesData, varData] = await Promise.all([
       viveroService.getBandejas(),
       viveroService.getLotes(),
@@ -26,7 +24,6 @@ export default function Etiquetas() {
     setBandejas(bandData);
     setLotes(lotesData);
     setVariedades(varData);
-    setLoading(false);
   };
 
   const selectedBandeja = bandejas.find(b => b.id === idBandeja);
