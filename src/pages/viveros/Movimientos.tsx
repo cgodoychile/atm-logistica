@@ -3,7 +3,10 @@ import { ArrowRightLeft, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Movimiento, type Bandeja, type Meson } from '../../lib/api/viveroService';
 
+import { useAuth } from '../../contexts/AuthContext';
+
 export default function Movimientos() {
+  const { user } = useAuth();
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
   const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [mesones, setMesones] = useState<Meson[]>([]);
@@ -52,7 +55,7 @@ export default function Movimientos() {
         desdeMeson: currentMeson.id,
         haciaMeson,
         fecha,
-        usuario: 'Usuario Actual' // TODO: Get from auth
+        usuario: user?.nombre || 'Usuario Desconocido'
       });
       toast.success('Movimiento registrado correctamente');
       setShowForm(false);
