@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Grid3X3, Edit, Trash2, ArrowLeft } from 'lucide-react';
-import { viveroService, type Bandeja, type Meson, type Lote } from '../../lib/api/viveroService';
+import { viveroService, type Bandeja, type Meson, type Lote, type Variedad } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 
 export default function Bandejas() {
@@ -11,6 +11,7 @@ export default function Bandejas() {
   const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [mesones, setMesones] = useState<Meson[]>([]);
   const [lotes, setLotes] = useState<Lote[]>([]);
+  const [variedades, setVariedades] = useState<Variedad[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -28,14 +29,16 @@ export default function Bandejas() {
 
   const loadData = async () => {
     setLoading(true);
-    const [bandejasData, mesonesData, lotesData] = await Promise.all([
+    const [bandejasData, mesonesData, lotesData, varData] = await Promise.all([
       viveroService.getBandejas(idMesonParam || undefined),
       viveroService.getMesones(),
-      viveroService.getLotes()
+      viveroService.getLotes(),
+      viveroService.getVariedades()
     ]);
     setBandejas(bandejasData);
     setMesones(mesonesData);
     setLotes(lotesData);
+    setVariedades(varData);
     if (idMesonParam && !idMeson) {
       setIdMeson(idMesonParam);
     }
@@ -122,9 +125,12 @@ export default function Bandejas() {
                 className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="">Seleccione lote...</option>
-                {lotes.map(l => (
-                  <option key={l.id} value={l.id}>{l.id} - {l.fechaSiembra}</option>
-                ))}
+                {lotes.map(l => {
+                  const varInfo = variedades.find(v => v.id === l.idVariedad);
+                  return (
+                    <option key={l.id} value={l.id}>{l.id} - {varInfo ? varInfo.nombre : l.idVariedad}</option>
+                  );
+                })}
               </select>
             </div>
             
@@ -229,8 +235,11 @@ export default function Bandejas() {
                           {bandeja.id}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-slate-900 font-mono text-xs">
-                        {bandeja.idLote}
+                      <td className="px-6 py-4 text-slate-900 font-mono text-xs flex flex-col">
+                        <span>{bandeja.idLote}</span>
+                        <span className="text-[10px] text-slate-500 font-sans mt-0.5">
+                          {variedades.find(v => v.id === lotes.find(l => l.id === bandeja.idLote)?.idVariedad)?.nombre || ''}
+                        </span>
                       </td>
                       {!idMesonParam && (
                         <td className="px-6 py-4">
