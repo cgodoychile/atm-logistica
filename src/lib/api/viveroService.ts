@@ -1,4 +1,10 @@
-// Interfaces basadas en la estructura de Google Sheets
+// ==========================================
+// CONFIGURACIÓN DE CONEXIÓN
+// ==========================================
+// TODO: Reemplaza esta URL con la que te entregue Google al "Implementar como Aplicación Web"
+export const GAS_URL = "TU_URL_DE_APPS_SCRIPT_AQUI";
+
+// Interfaces
 export interface Usuario {
   id: string;
   nombre: string;
@@ -8,7 +14,7 @@ export interface Usuario {
 }
 
 export interface Vivero {
-  id: string; // VIV001
+  id: string;
   nombre: string;
   ubicacion: string;
   responsable: string;
@@ -16,21 +22,21 @@ export interface Vivero {
 }
 
 export interface Meson {
-  id: string; // MES001
+  id: string;
   idVivero: string;
-  nombre: string; // Mesón A
+  nombre: string;
   capacidadBandejas: number;
 }
 
 export interface Variedad {
-  id: string; // VAR001
-  nombre: string; // Quillay
-  especie: string; // Nativo
+  id: string;
+  nombre: string;
+  especie: string;
   activa: boolean;
 }
 
 export interface Lote {
-  id: string; // LOT000001
+  id: string;
   fechaSiembra: string;
   idVariedad: string;
   cantidadInicial: number;
@@ -38,7 +44,7 @@ export interface Lote {
 }
 
 export interface Bandeja {
-  id: string; // BAN00001
+  id: string;
   idLote: string;
   idMeson: string;
   celdas: number;
@@ -68,232 +74,218 @@ export interface Crecimiento {
   id: string;
   fecha: string;
   idLote: string;
-  alturaPromedio: number; // cm
-  diametro: number; // mm
+  alturaPromedio: number;
+  diametro: number;
   observacion: string;
 }
 
 // ==========================================
-// MOCK DATA
+// AYUDANTE DE PETICIONES HTTP A GOOGLE
 // ==========================================
-let mockUsuarios: Usuario[] = [
-  { id: 'USR001', nombre: 'Administrador', pin: '1234', rol: 'Admin', activo: true },
-  { id: 'USR002', nombre: 'Operario Terreno', pin: '9999', rol: 'Operario', activo: true },
-];
+async function fetchGAS(action: string, payload: any = {}) {
+  if (GAS_URL === "TU_URL_DE_APPS_SCRIPT_AQUI") {
+    console.warn(`[Modo Desconectado] Acción: ${action}`);
+    throw new Error("Falta configurar la URL de Google Apps Script en viveroService.ts");
+  }
 
-let mockViveros: Vivero[] = [
-  { id: 'VIV001', nombre: 'Talca Norte', ubicacion: 'Talca', responsable: 'Juan Perez', activo: true },
-  { id: 'VIV002', nombre: 'Constitución', ubicacion: 'Constitución', responsable: 'Ana Gómez', activo: true },
-  { id: 'VIV003', nombre: 'Linares', ubicacion: 'Linares', responsable: 'Carlos Ruiz', activo: true },
-];
+  try {
+    const response = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action, payload }),
+      // mode: 'no-cors' no se usa si queremos leer el JSON de vuelta,
+      // el script de Google debe retornar JSON.
+    });
+    
+    const json = await response.json();
+    if (!json.success) {
+      throw new Error(json.error || "Error desconocido en Google Sheets");
+    }
+    return json.data;
+  } catch (err: any) {
+    console.error(`Error en fetchGAS [${action}]:`, err);
+    throw new Error(err.message || "Fallo de conexión con el servidor");
+  }
+}
 
-let mockMesones: Meson[] = [
-  { id: 'MES001', idVivero: 'VIV001', nombre: 'Mesón A', capacidadBandejas: 250 },
-  { id: 'MES002', idVivero: 'VIV001', nombre: 'Mesón B', capacidadBandejas: 250 },
-  { id: 'MES003', idVivero: 'VIV002', nombre: 'Mesón A', capacidadBandejas: 300 },
-];
-
-let mockVariedades: Variedad[] = [
-  { id: 'VAR001', nombre: 'Quillay', especie: 'Nativo', activa: true },
-  { id: 'VAR002', nombre: 'Peumo', especie: 'Nativo', activa: true },
-  { id: 'VAR003', nombre: 'Pino Radiata', especie: 'Exótico', activa: true },
-];
-
-let mockLotes: Lote[] = [
-  { id: 'LOT000001', fechaSiembra: '2026-06-15', idVariedad: 'VAR001', cantidadInicial: 1000, observaciones: 'Siembra inicial' },
-];
-
-let mockBandejas: Bandeja[] = [
-  { id: 'BAN00001', idLote: 'LOT000001', idMeson: 'MES001', celdas: 100, plantasActuales: 98, fechaIngreso: '2026-06-20' },
-];
-
-let mockMovimientos: Movimiento[] = [];
-let mockMortalidad: Mortalidad[] = [];
-let mockCrecimientos: Crecimiento[] = [];
-
+// CACHÉ LOCAL para que la app sea rápida
+let cacheData: any = null;
 
 // ==========================================
-// SERVICIOS (Simulando API a GAS)
+// SERVICIOS CRUD
 // ==========================================
-
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export const viveroService = {
+  // Inicialización (Trae todo de un golpe)
+  hydrate: async () => {
+    cacheData = await fetchGAS("GET_ALL_DATA");
+    return cacheData;
+  },
+
   // AUTH
   login: async (pin: string): Promise<Omit<Usuario, 'pin'>> => {
-    await delay(600);
-    const user = mockUsuarios.find(u => u.pin === pin && u.activo);
-    if (!user) throw new Error("PIN incorrecto o usuario inactivo.");
-    
-    const { pin: _, ...userWithoutPin } = user;
-    return userWithoutPin;
+    const user = await fetchGAS("LOGIN", { pin });
+    return user;
   },
 
-  // GETTERS
-  getViveros: async (): Promise<Vivero[]> => { await delay(300); return [...mockViveros]; },
+  // GETTERS (Usa Caché o Pide si no hay)
+  _ensureCache: async () => {
+    if (!cacheData) await viveroService.hydrate();
+  },
+
+  getViveros: async (): Promise<Vivero[]> => { 
+    await viveroService._ensureCache(); 
+    return cacheData.viveros; 
+  },
   getMesones: async (idVivero?: string): Promise<Meson[]> => { 
-    await delay(300); 
-    if (idVivero) return mockMesones.filter(m => m.idVivero === idVivero);
-    return [...mockMesones]; 
+    await viveroService._ensureCache();
+    if (idVivero) return cacheData.mesones.filter((m: Meson) => m.idVivero === idVivero);
+    return cacheData.mesones;
   },
-  getVariedades: async (): Promise<Variedad[]> => { await delay(300); return [...mockVariedades]; },
-  getLotes: async (): Promise<Lote[]> => { await delay(300); return [...mockLotes]; },
+  getVariedades: async (): Promise<Variedad[]> => { 
+    await viveroService._ensureCache();
+    return cacheData.variedades; 
+  },
+  getLotes: async (): Promise<Lote[]> => { 
+    await viveroService._ensureCache();
+    return cacheData.lotes; 
+  },
   getBandejas: async (idMeson?: string): Promise<Bandeja[]> => { 
-    await delay(300); 
-    if (idMeson) return mockBandejas.filter(b => b.idMeson === idMeson);
-    return [...mockBandejas]; 
+    await viveroService._ensureCache();
+    if (idMeson) return cacheData.bandejas.filter((b: Bandeja) => b.idMeson === idMeson);
+    return cacheData.bandejas;
   },
-  getMovimientos: async (): Promise<Movimiento[]> => { await delay(300); return [...mockMovimientos]; },
-  getMortalidad: async (): Promise<Mortalidad[]> => { await delay(300); return [...mockMortalidad]; },
+  getMovimientos: async (): Promise<Movimiento[]> => { 
+    await viveroService._ensureCache();
+    return cacheData.movimientos; 
+  },
+  getMortalidad: async (): Promise<Mortalidad[]> => { 
+    await viveroService._ensureCache();
+    return cacheData.mortalidad; 
+  },
   getCrecimientos: async (idLote?: string): Promise<Crecimiento[]> => { 
-    await delay(300); 
-    if (idLote) return mockCrecimientos.filter(c => c.idLote === idLote);
-    return [...mockCrecimientos]; 
+    await viveroService._ensureCache();
+    if (idLote) return cacheData.crecimientos.filter((c: Crecimiento) => c.idLote === idLote);
+    return cacheData.crecimientos;
   },
 
-
-  // CRUD VIVEROS
+  // CREATE / UPDATE / DELETE
+  // Después de cada operación que cambie datos, recargamos el caché masivo
   crearVivero: async (data: Omit<Vivero, 'id'>): Promise<Vivero> => {
-    await delay(500);
-    const newId = `VIV00${mockViveros.length + 1}`;
-    const newVivero = { ...data, id: newId };
-    mockViveros.push(newVivero);
-    return newVivero;
+    const res = await fetchGAS("CREATE_VIVERO", data);
+    await viveroService.hydrate();
+    return res;
   },
   actualizarVivero: async (id: string, data: Partial<Vivero>): Promise<Vivero> => {
-    await delay(500);
-    const idx = mockViveros.findIndex(v => v.id === id);
-    if (idx === -1) throw new Error("No encontrado");
-    mockViveros[idx] = { ...mockViveros[idx], ...data };
-    return mockViveros[idx];
+    const res = await fetchGAS("UPDATE_VIVERO", { id, ...data });
+    await viveroService.hydrate();
+    return res;
   },
   eliminarVivero: async (id: string): Promise<void> => {
-    await delay(500);
-    mockViveros = mockViveros.filter(v => v.id !== id);
+    await fetchGAS("DELETE_VIVERO", { id });
+    await viveroService.hydrate();
   },
 
-  // CRUD MESONES
   crearMeson: async (data: Omit<Meson, 'id'>): Promise<Meson> => {
-    await delay(400);
-    const newId = `MES00${mockMesones.length + 1}`;
-    const newMeson = { ...data, id: newId };
-    mockMesones.push(newMeson);
-    return newMeson;
+    const res = await fetchGAS("CREATE_MESON", data);
+    await viveroService.hydrate();
+    return res;
   },
   actualizarMeson: async (id: string, data: Partial<Meson>): Promise<Meson> => {
-    await delay(400);
-    const idx = mockMesones.findIndex(m => m.id === id);
-    if (idx === -1) throw new Error("No encontrado");
-    mockMesones[idx] = { ...mockMesones[idx], ...data };
-    return mockMesones[idx];
+    const res = await fetchGAS("UPDATE_MESON", { id, ...data });
+    await viveroService.hydrate();
+    return res;
   },
   eliminarMeson: async (id: string): Promise<void> => {
-    await delay(400);
-    mockMesones = mockMesones.filter(m => m.id !== id);
+    await fetchGAS("DELETE_MESON", { id });
+    await viveroService.hydrate();
   },
 
-  // CRUD VARIEDADES
   crearVariedad: async (data: Omit<Variedad, 'id'>): Promise<Variedad> => {
-    await delay(400);
-    const newId = `VAR00${mockVariedades.length + 1}`;
-    const newVariedad = { ...data, id: newId };
-    mockVariedades.push(newVariedad);
-    return newVariedad;
+    const res = await fetchGAS("CREATE_VARIEDAD", data);
+    await viveroService.hydrate();
+    return res;
   },
 
-  // CRUD LOTES
   crearLote: async (data: Omit<Lote, 'id'>): Promise<Lote> => {
-    await delay(600);
-    const nextNum = (mockLotes.length + 1).toString().padStart(6, '0');
-    const newLote = { ...data, id: `LOT${nextNum}` };
-    mockLotes.push(newLote);
-    return newLote;
+    const res = await fetchGAS("CREATE_LOTE", data);
+    await viveroService.hydrate();
+    return res;
   },
   actualizarLote: async (id: string, data: Partial<Lote>): Promise<Lote> => {
-    await delay(500);
-    const idx = mockLotes.findIndex(l => l.id === id);
-    if (idx === -1) throw new Error("No encontrado");
-    mockLotes[idx] = { ...mockLotes[idx], ...data };
-    return mockLotes[idx];
+    const res = await fetchGAS("UPDATE_LOTE", { id, ...data });
+    await viveroService.hydrate();
+    return res;
   },
   eliminarLote: async (id: string): Promise<void> => {
-    await delay(500);
-    mockLotes = mockLotes.filter(l => l.id !== id);
+    await fetchGAS("DELETE_LOTE", { id });
+    await viveroService.hydrate();
   },
 
-  // CRUD BANDEJAS
   crearBandeja: async (data: Omit<Bandeja, 'id'>): Promise<Bandeja> => {
-    await delay(400);
-    const newId = `BAN0000${mockBandejas.length + 1}`;
-    const newBandeja = { ...data, id: newId };
-    mockBandejas.push(newBandeja);
-    return newBandeja;
+    const res = await fetchGAS("CREATE_BANDEJA", data);
+    await viveroService.hydrate();
+    return res;
   },
   actualizarBandeja: async (id: string, data: Partial<Bandeja>): Promise<Bandeja> => {
-    await delay(400);
-    const idx = mockBandejas.findIndex(b => b.id === id);
-    if (idx === -1) throw new Error("No encontrado");
-    mockBandejas[idx] = { ...mockBandejas[idx], ...data };
-    return mockBandejas[idx];
+    const res = await fetchGAS("UPDATE_BANDEJA", { id, ...data });
+    await viveroService.hydrate();
+    return res;
   },
   eliminarBandeja: async (id: string): Promise<void> => {
-    await delay(400);
-    mockBandejas = mockBandejas.filter(b => b.id !== id);
+    await fetchGAS("DELETE_BANDEJA", { id });
+    await viveroService.hydrate();
   },
 
-  // CRUD MOVIMIENTOS
   registrarMovimiento: async (data: Omit<Movimiento, 'id'>): Promise<Movimiento> => {
-    await delay(400);
-    const newId = `MOV${Date.now()}`;
-    const newMov = { ...data, id: newId };
-    mockMovimientos.push(newMov);
-    
-    // Update bandeja location
-    const bIdx = mockBandejas.findIndex(b => b.id === data.idBandeja);
-    if (bIdx > -1) mockBandejas[bIdx].idMeson = data.haciaMeson;
-    
-    return newMov;
+    const res = await fetchGAS("CREATE_MOVIMIENTO", data);
+    await viveroService.hydrate();
+    return res;
   },
 
-  // CRUD MORTALIDAD
   registrarMortalidad: async (data: Omit<Mortalidad, 'id'>): Promise<Mortalidad> => {
-    await delay(400);
-    const newId = `MOR${Date.now()}`;
-    const newMor = { ...data, id: newId };
-    mockMortalidad.push(newMor);
-    return newMor;
+    const res = await fetchGAS("CREATE_MORTALIDAD", data);
+    await viveroService.hydrate();
+    return res;
   },
 
-  // CRUD CRECIMIENTO
   registrarCrecimiento: async (data: Omit<Crecimiento, 'id'>): Promise<Crecimiento> => {
-    await delay(400);
-    const newId = `CREC${Date.now()}`;
-    const newCrec = { ...data, id: newId };
-    mockCrecimientos.push(newCrec);
-    return newCrec;
+    const res = await fetchGAS("CREATE_CRECIMIENTO", data);
+    await viveroService.hydrate();
+    return res;
   },
 
-  // Dashboard Stats (Mock KPI)
   getDashboardStats: async () => {
-    await delay(300);
+    await viveroService._ensureCache();
+    const bandejas = cacheData.bandejas || [];
+    const viveros = cacheData.viveros || [];
+    const mesones = cacheData.mesones || [];
+    
+    // Calcular estadísticas reales en base a la data cachead
+    let vivas = 0;
+    let sembradas = 0;
+    bandejas.forEach((b: Bandeja) => {
+      vivas += Number(b.plantasActuales);
+      sembradas += Number(b.celdas);
+    });
+    
+    let muertas = sembradas - vivas;
+    let supervivencia = sembradas > 0 ? ((vivas / sembradas) * 100).toFixed(1) : 0;
+
     return {
       produccion: {
-        sembradas: 15420,
-        vivas: 14850,
-        muertas: 570,
-        supervivencia: 96.3
+        sembradas,
+        vivas,
+        muertas,
+        supervivencia
       },
       operacion: {
-        viveros: mockViveros.length,
-        mesonesOcupados: mockMesones.length,
-        mesonesDisponibles: 4,
-        bandejasActivas: mockBandejas.length > 0 ? 1250 : 0
+        viveros: viveros.length,
+        mesonesOcupados: mesones.length, // asumiendo que están todos ocupados
+        mesonesDisponibles: 0,
+        bandejasActivas: bandejas.length
       },
       mortalidad: {
         causasPrincipales: [
-          { causa: 'Hongo', cantidad: 320 },
-          { causa: 'Sequía', cantidad: 150 },
-          { causa: 'Daño Mecánico', cantidad: 100 }
+          { causa: 'General', cantidad: muertas },
         ]
       }
     };

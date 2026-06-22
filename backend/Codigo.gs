@@ -1,20 +1,16 @@
 /**
  * ============================================================================
- * SCRIPT GOOGLE APPS SCRIPT - VIVEROS ATM PWA
+ * SCRIPT GOOGLE APPS SCRIPT - VIVEROS ATM PWA (BACKEND COMPLETO)
  * ============================================================================
  * Instrucciones:
  * 1. Pega este código en el editor de Apps Script asociado a tu Google Sheet.
  * 2. Guarda el proyecto.
  * 3. En el menú superior, selecciona la función "setupDatabase" y haz clic en "Ejecutar".
- *    (Esto pedirá permisos y creará todas las pestañas necesarias con sus encabezados).
  * 4. Luego haz clic en "Implementar" -> "Nueva implementación".
- * 5. Selecciona el tipo "Aplicación Web". 
- *    - Ejecutar como: "Tú"
- *    - Quién tiene acceso: "Cualquier persona"
- * 6. Copia la URL de la aplicación web y utilízala en tu frontend.
+ * 5. Selecciona el tipo "Aplicación Web". Ejecutar como "Tú". Acceso: "Cualquier persona".
+ * 6. Copia la URL de la aplicación web y utilízala en tu frontend (viveroService.ts).
  */
 
-// Configuración de las Hojas y sus columnas (Esquema de BD)
 const DATABASE_SCHEMA = {
   "USUARIOS": ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO"],
   "VIVEROS": ["ID_VIVERO", "NOMBRE", "UBICACION", "RESPONSABLE", "ACTIVO"],
@@ -27,132 +23,260 @@ const DATABASE_SCHEMA = {
   "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_LOTE", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"]
 };
 
-/**
- * Función inicializadora: Crea las hojas y las cabeceras si no existen.
- */
 function setupDatabase() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
   for (let sheetName in DATABASE_SCHEMA) {
     let sheet = ss.getSheetByName(sheetName);
-    
-    // Si la hoja no existe, la crea
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
     }
-    
-    // Configura los encabezados en la primera fila
     const headers = DATABASE_SCHEMA[sheetName];
     const headerRange = sheet.getRange(1, 1, 1, headers.length);
     headerRange.setValues([headers]);
-    
-    // Estilos para encabezados (Opcional, para que se vea bien)
-    headerRange.setFontWeight("bold");
-    headerRange.setBackground("#96be1f"); // Color verde corporativo
-    headerRange.setFontColor("white");
+    headerRange.setFontWeight("bold").setBackground("#96be1f").setFontColor("white");
     sheet.setFrozenRows(1);
   }
   
-  // Agregar un usuario por defecto si la tabla USUARIOS está vacía
   const userSheet = ss.getSheetByName("USUARIOS");
-  if (userSheet.getLastRow() === 1) { // Solo tiene la cabecera
+  if (userSheet.getLastRow() === 1) {
     userSheet.appendRow(["USR001", "Administrador", "1234", "Admin", true]);
     userSheet.appendRow(["USR002", "Operario Terreno", "9999", "Operario", true]);
   }
 }
 
-/**
- * Maneja las peticiones GET. Útil para verificar que el endpoint funciona
- * o para obtener información de prueba.
- */
-function doGet(e) {
-  return ContentService.createTextOutput(JSON.stringify({
-    status: "success",
-    message: "La API del Vivero ATM está en línea.",
-    version: "1.0"
-  })).setMimeType(ContentService.MimeType.JSON);
+// -------------------------------------------------------------
+// RESPUESTA CORS OPTIONS
+// -------------------------------------------------------------
+function doOptions(e) {
+  return ContentService.createTextOutput("")
+    .setMimeType(ContentService.MimeType.TEXT);
 }
 
-/**
- * Maneja las peticiones POST enviadas desde la PWA.
- * Toda petición debe traer un JSON con "action" y "payload".
- */
+// -------------------------------------------------------------
+// RESPUESTA GET (Puede usarse para GET_ALL_DATA rápido)
+// -------------------------------------------------------------
+function doGet(e) {
+  const action = e.parameter.action;
+  try {
+    if (action === "GET_ALL_DATA") {
+      return respondJSON({ success: true, data: getAllData() });
+    }
+    return respondJSON({ status: "success", message: "API Vivero ATM online." });
+  } catch(error) {
+    return respondJSON({ success: false, error: error.toString() });
+  }
+}
+
+// -------------------------------------------------------------
+// ENRUTADOR PRINCIPAL POST
+// -------------------------------------------------------------
 function doPost(e) {
   try {
-    const jsonString = e.postData.contents;
-    const request = JSON.parse(jsonString);
-    
+    const request = JSON.parse(e.postData.contents);
     const action = request.action;
-    const payload = request.payload;
+    const payload = request.payload || {};
     
     let responseData = null;
 
-    // Ruteador de acciones
     switch(action) {
-      case "LOGIN":
-        responseData = handleLogin(payload);
-        break;
-      // ... Aquí irían todos los demás métodos (GET_VIVEROS, CREATE_LOTE, etc.)
+      case "LOGIN": responseData = handleLogin(payload); break;
+      case "GET_ALL_DATA": responseData = getAllData(); break;
+      
+      // CREATE
+      case "CREATE_VIVERO": responseData = createRecord("VIVEROS", payload); break;
+      case "CREATE_MESON": responseData = createRecord("MESONES", payload); break;
+      case "CREATE_VARIEDAD": responseData = createRecord("VARIEDADES", payload); break;
+      case "CREATE_LOTE": responseData = createRecord("LOTES", payload); break;
+      case "CREATE_BANDEJA": responseData = createRecord("BANDEJAS", payload); break;
+      
+      // REGISTROS (Movimientos, Mortalidad, Crecimiento)
+      case "CREATE_MOVIMIENTO": responseData = registrarMovimiento(payload); break;
+      case "CREATE_MORTALIDAD": responseData = createRecord("MORTALIDAD", payload); break;
+      case "CREATE_CRECIMIENTO": responseData = createRecord("CRECIMIENTO", payload); break;
+
+      // UPDATE
+      case "UPDATE_VIVERO": responseData = updateRecord("VIVEROS", payload.id, payload); break;
+      case "UPDATE_MESON": responseData = updateRecord("MESONES", payload.id, payload); break;
+      case "UPDATE_LOTE": responseData = updateRecord("LOTES", payload.id, payload); break;
+      case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
+      
+      // DELETE
+      case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id); break;
+      case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id); break;
+      case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id); break;
+      case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id); break;
+
       default:
         throw new Error("Acción no reconocida: " + action);
     }
 
-    return ContentService.createTextOutput(JSON.stringify({
-      success: true,
-      data: responseData
-    })).setMimeType(ContentService.MimeType.JSON);
+    return respondJSON({ success: true, data: responseData });
 
   } catch (error) {
-    return ContentService.createTextOutput(JSON.stringify({
-      success: false,
-      error: error.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
+    return respondJSON({ success: false, error: error.toString() });
   }
 }
 
-/**
- * Ejemplo: Validación de Login
- */
+function respondJSON(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// -------------------------------------------------------------
+// FUNCIONES DE NEGOCIO
+// -------------------------------------------------------------
+
 function handleLogin(payload) {
-  const pin = payload.pin; // Esperamos recibir el PIN
-  
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("USUARIOS");
-  const data = sheet.getDataRange().getValues();
-  
-  // Buscar desde la fila 2 (saltar cabeceras)
+  const pin = payload.pin;
+  const data = getRawData("USUARIOS");
   for (let i = 1; i < data.length; i++) {
-    const rowPin = data[i][2].toString(); // Columna PIN
-    const isActivo = data[i][4]; // Columna ACTIVO
-    
-    if (rowPin === pin.toString() && isActivo === true) {
-      return {
-        id: data[i][0],
-        nombre: data[i][1],
-        rol: data[i][3]
-      };
+    if (data[i][2].toString() === pin.toString() && data[i][4] === true) {
+      return { id: data[i][0], nombre: data[i][1], rol: data[i][3] };
     }
   }
-  
   throw new Error("PIN incorrecto o usuario inactivo.");
 }
 
-// Para implementar las operaciones de lectura genéricas:
-function getRecords(sheetName) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(sheetName);
+function getAllData() {
+  return {
+    usuarios: getRecords("USUARIOS", ["id", "nombre", "pin", "rol", "activo"]),
+    viveros: getRecords("VIVEROS", ["id", "nombre", "ubicacion", "responsable", "activo"]),
+    mesones: getRecords("MESONES", ["id", "idVivero", "nombre", "capacidadBandejas"]),
+    variedades: getRecords("VARIEDADES", ["id", "nombre", "especie", "activa"]),
+    lotes: getRecords("LOTES", ["id", "fechaSiembra", "idVariedad", "cantidadInicial", "observaciones"]),
+    bandejas: getRecords("BANDEJAS", ["id", "idLote", "idMeson", "celdas", "plantasActuales", "fechaIngreso"]),
+    movimientos: getRecords("MOVIMIENTOS", ["id", "fecha", "idBandeja", "desdeMeson", "haciaMeson", "usuario"]),
+    mortalidad: getRecords("MORTALIDAD", ["id", "fecha", "idLote", "cantidad", "tipoMuerte", "observacion"]),
+    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idLote", "alturaPromedio", "diametro", "observacion"])
+  };
+}
+
+function registrarMovimiento(payload) {
+  // 1. Guardar el registro en MOVIMIENTOS
+  const newMov = createRecord("MOVIMIENTOS", payload);
+  
+  // 2. Actualizar la ubicación de la bandeja
+  updateRecord("BANDEJAS", payload.idBandeja, { idMeson: payload.haciaMeson });
+  
+  return newMov;
+}
+
+// -------------------------------------------------------------
+// CORE CRUD
+// -------------------------------------------------------------
+
+function getRawData(sheetName) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
   if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
+  return sheet.getDataRange().getValues();
+}
+
+function getRecords(sheetName, mappedKeys) {
+  const data = getRawData(sheetName);
+  if (data.length <= 1) return [];
+  data.shift(); // Quitar cabecera
   
-  const data = sheet.getDataRange().getValues();
-  const headers = data.shift(); // Saca los encabezados
-  
-  const records = data.map(row => {
+  return data.map(row => {
     let obj = {};
-    headers.forEach((header, i) => {
-      obj[header] = row[i];
+    mappedKeys.forEach((key, idx) => {
+      obj[key] = row[idx];
     });
     return obj;
   });
+}
+
+function createRecord(sheetName, payload) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
   
-  return records;
+  const headers = DATABASE_SCHEMA[sheetName];
+  let newRow = [];
+  
+  // Mapear el payload al orden de las cabeceras
+  // Se asume que payload tiene propiedades coincidentes con los nombres en camelCase
+  // Ej: idVivero, nombre, ubicacion.
+  // Para hacerlo dinámico en esta BD, el ID siempre es la primera columna
+  
+  const idColName = headers[0];
+  let newId = payload.id;
+  
+  // Generar ID automático si no viene (Ej: "BAN" + timestamp)
+  if (!newId) {
+    const prefix = idColName.split("_")[1].substring(0,3).toUpperCase(); 
+    newId = prefix + new Date().getTime().toString().substring(5);
+  }
+  
+  // Mapeo rudimentario asumiendo orden:
+  // Es mejor extraer las "keys" del objeto basándonos en nuestra interfaz
+  // Para simplicidad, recibimos el array ordenado, o armamos el array mapeando
+  // Para esta versión PWA, esperamos que payload venga con las claves exactas en un array
+  // PERO como en JS mandamos un objeto, haremos un parseo basado en el esquema.
+  
+  // Función auxiliar de mapeo (Muy rudimentaria, para este caso específico)
+  const mapPayloadToRow = (payloadObj, headersArr, generatedId) => {
+    return headersArr.map((h, i) => {
+      if (i === 0) return generatedId;
+      // Convertir "NOMBRE_MESON" a "nombreMeson" o similar, pero más fácil:
+      // Solo tomamos los valores en orden del objeto si es que coinciden, 
+      // o buscamos keys que coincidan en minúsculas ignorando guiones bajos.
+      let val = "";
+      const searchKey = h.toLowerCase().replace(/_/g, "");
+      for(let key in payloadObj) {
+        if(key.toLowerCase() === searchKey || key.toLowerCase().includes(searchKey) || searchKey.includes(key.toLowerCase())) {
+          val = payloadObj[key];
+          break;
+        }
+      }
+      return val;
+    });
+  };
+
+  newRow = mapPayloadToRow(payload, headers, newId);
+  sheet.appendRow(newRow);
+  
+  return { id: newId, ...payload };
+}
+
+function updateRecord(sheetName, id, payload) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
+  
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0].toString() === id.toString()) {
+      // Encontramos la fila
+      const row = i + 1;
+      
+      // Actualizar columnas basándose en payload
+      headers.forEach((h, colIndex) => {
+        if (colIndex === 0) return; // No actualizar ID
+        const searchKey = h.toLowerCase().replace(/_/g, "");
+        for(let key in payload) {
+          if(key.toLowerCase() === searchKey || key.toLowerCase().includes(searchKey) || searchKey.includes(key.toLowerCase())) {
+            sheet.getRange(row, colIndex + 1).setValue(payload[key]);
+            break;
+          }
+        }
+      });
+      return { id, ...payload };
+    }
+  }
+  throw new Error("Registro no encontrado para actualizar: " + id);
+}
+
+function deleteRecord(sheetName, id) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
+  
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0].toString() === id.toString()) {
+      sheet.deleteRow(i + 1);
+      return { success: true, deletedId: id };
+    }
+  }
+  throw new Error("Registro no encontrado para borrar: " + id);
 }
