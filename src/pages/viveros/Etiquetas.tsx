@@ -39,13 +39,12 @@ export default function Etiquetas() {
     const shortYear = (selectedLote.ano?.toString() || '').substring(2, 4);
     const trazabilidad = `${selectedLote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${selectedLote.semana || '?'}-${selectedBandeja.codigoBandeja || 'S/C'}`;
 
-    // QR URL Dinámica con protección para localhost
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const baseUrl = isLocalhost 
       ? 'https://cgodoychile.github.io/atm-logistica' 
       : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
     
-    const qrUrl = `${baseUrl}/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
+    const qrUrl = `${baseUrl}/#/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
 
     // Etiqueta 50x25mm a 203 DPI = Ancho ~400 puntos, Alto ~200 puntos
     // Reduje la magnificación del QR de 4 a 3 (^BQN,2,3) para asegurar que quepa toda la URL
@@ -163,7 +162,7 @@ export default function Etiquetas() {
                     value={(() => {
                       const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                       const baseUrl = isLocalhost ? 'https://cgodoychile.github.io/atm-logistica' : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
-                      return `${baseUrl}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
+                      return `${baseUrl}/#/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
                     })()}
                     size={72} 
                     level="L" 
@@ -215,7 +214,7 @@ export default function Etiquetas() {
                   value={(() => {
                     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                     const baseUrl = isLocalhost ? 'https://cgodoychile.github.io/atm-logistica' : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
-                    return `${baseUrl}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
+                    return `${baseUrl}/#/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
                   })()}
                   size={50} 
                   level="L"
