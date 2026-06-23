@@ -38,9 +38,10 @@ export default function Etiquetas() {
     const shortYear = (selectedLote.ano?.toString() || '').substring(2, 4);
     const trazabilidad = `${selectedLote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${selectedLote.semana || '?'}-${selectedBandeja.codigoBandeja || 'S/C'}`;
 
-    // Convertir el código en una URL web para que cualquier celular pueda escanearla e interactuar.
-    // Cuando publiques tu aplicación real, reemplazarás "https://app.atmlogistica.cl" por tu dominio final.
-    const qrUrl = `https://app.atmlogistica.cl/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
+    // QR URL Dinámica
+    const currentOrigin = window.location.origin;
+    const basePath = window.location.pathname.split('/etiquetas')[0];
+    const qrUrl = `${currentOrigin}${basePath}/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
 
     // Etiqueta 50x25mm a 203 DPI = Ancho ~400 puntos, Alto ~200 puntos
     // Reduje la magnificación del QR de 4 a 3 (^BQN,2,3) para asegurar que quepa toda la URL
@@ -60,13 +61,20 @@ export default function Etiquetas() {
     setZplCode(code);
   };
 
-  const handlePrint = () => {
+  const handlePrintZebra = () => {
     if (!zplCode) {
       alert("Genere la etiqueta primero.");
       return;
     }
-    // Mock print to Zebra
     alert(`Enviando código ZPL a impresora Zebra predeterminada...\n\n${zplCode}`);
+  };
+
+  const handlePrintLocal = () => {
+    if (!zplCode) {
+      alert("Genere la etiqueta primero.");
+      return;
+    }
+    window.print();
   };
 
   const getTrazabilidad = (bandeja: Bandeja, lote: Lote, especie: Especie) => {
@@ -143,7 +151,7 @@ export default function Etiquetas() {
                 </div>
                 <div className="flex flex-col items-center justify-center">
                   <QRCode 
-                    value={`https://app.atmlogistica.cl/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`} 
+                    value={`${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`} 
                     size={72} 
                     level="L" 
                   />
@@ -156,17 +164,16 @@ export default function Etiquetas() {
             <button 
               onClick={() => setZplCode(zplCode ? '' : '...')}
               disabled={!zplCode}
-              className="flex-1 flex items-center justify-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors disabled:opacity-50"
             >
               <Code className="w-4 h-4" /> Ver ZPL
             </button>
-            <button 
-              onClick={handlePrint}
-              disabled={!zplCode}
-              className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-            >
-              <Printer className="w-4 h-4" /> Enviar a Zebra
-            </button>
+            <button onClick={handlePrintZebra} className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2">
+                <Printer className="w-5 h-5" /> Enviar a Zebra
+              </button>
+              <button onClick={handlePrintLocal} className="w-full bg-slate-800 text-white py-3 rounded-xl font-bold hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center gap-2">
+                <Printer className="w-5 h-5" /> Imprimir Local / Red
+              </button>
           </div>
         </div>
       </div>
@@ -179,6 +186,29 @@ export default function Etiquetas() {
           </pre>
         </div>
       )}
+      {/* Representación visual Oculta para impresión estándar */}
+      <div className="hidden print:block absolute top-0 left-0 w-full h-full bg-white text-black p-0 m-0">
+        <div style={{ width: '50mm', height: '25mm', border: '1px solid black', padding: '2mm', boxSizing: 'border-box', overflow: 'hidden', position: 'relative' }}>
+          {selectedBandeja && selectedLote && selectedEspecie && (
+            <>
+              <div style={{ fontSize: '6px', fontWeight: 'bold' }}>ATM Logistica</div>
+              <div style={{ fontSize: '10px', fontWeight: 'bold', marginTop: '1mm' }}>{getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie)}</div>
+              <div style={{ fontSize: '6px', marginTop: '1mm' }}>Esp: {selectedEspecie.nombre}</div>
+              <div style={{ fontSize: '6px', marginTop: '0.5mm' }}>Cav: {selectedBandeja.cavidades} Vivas: {selectedBandeja.plantasActuales}</div>
+              <div style={{ fontSize: '6px', marginTop: '0.5mm' }}>Etapa: {selectedBandeja.etapa || 'En proceso'}</div>
+              
+              <div style={{ position: 'absolute', right: '1mm', top: '2mm' }}>
+                <QRCode 
+                  value={`${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`}
+                  size={50} 
+                  level="L"
+                />
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
     </div>
   );
 }

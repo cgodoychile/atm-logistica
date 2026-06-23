@@ -12,6 +12,7 @@ import Mortalidad from './pages/viveros/Mortalidad';
 import Produccion from './pages/viveros/Produccion';
 import Etiquetas from './pages/viveros/Etiquetas';
 import Informes from './pages/viveros/Informes';
+import Configuracion from './pages/viveros/Configuracion';
 import Mesones from './pages/viveros/Mesones';
 import Bandejas from './pages/viveros/Bandejas';
 import Scanner from './pages/viveros/Scanner';
@@ -58,7 +59,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col print:hidden",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 border-b border-border">
@@ -103,22 +104,35 @@ function Layout({ children }: { children: React.ReactNode }) {
               <p className="text-xs font-bold text-primary">{user.rol}</p>
             </div>
           )}
-          <button className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium">
-            <Settings className="w-5 h-5" /> Configuración
-          </button>
-          <button 
-            onClick={() => logout()}
-            className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium"
-          >
-            <LogOut className="w-5 h-5" /> Cerrar Sesión
-          </button>
+          <div className="pt-6 mt-6 border-t border-border">
+            <Link
+              to="/configuracion"
+              onClick={() => setSidebarOpen(false)}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-500 hover:bg-slate-50 hover:text-slate-900",
+                location.pathname === '/configuracion' && "bg-primary/10 text-primary font-bold shadow-sm"
+              )}
+            >
+              <Settings className={cn(
+                "w-5 h-5 transition-transform group-hover:scale-110",
+                location.pathname === '/configuracion' ? "text-primary" : "text-slate-400 group-hover:text-slate-600"
+              )} />
+              Configuración
+            </Link>
+            <button 
+              onClick={() => logout()}
+              className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium"
+            >
+              <LogOut className="w-5 h-5" /> Cerrar Sesión
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden print:overflow-visible">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/80 backdrop-blur-md">
+        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/80 backdrop-blur-md print:hidden">
           <div className="flex items-center gap-3">
             <div className="bg-transparent p-1 rounded">
               <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain" />
@@ -133,10 +147,10 @@ function Layout({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 print:p-0 print:overflow-visible">
           {children}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
@@ -221,6 +235,8 @@ function App() {
                   <Route path="/produccion" element={<Produccion />} />
                   <Route path="/etiquetas" element={<Etiquetas />} />
                   <Route path="/informes" element={<Informes />} />
+                  <Route path="/configuracion" element={<Configuracion />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                   <Route path="/mesones" element={<Mesones />} />
                   <Route path="/bandejas" element={<Bandejas />} />
                   <Route path="/trazabilidad" element={<Scanner />} />
