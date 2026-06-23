@@ -124,12 +124,18 @@ async function fetchGAS(action: string, payload: any = {}) {
   try {
     const response = await fetch(GAS_URL, {
       method: "POST",
-      body: JSON.stringify({ action, payload }),
-      // mode: 'no-cors' no se usa si queremos leer el JSON de vuelta,
-      // el script de Google debe retornar JSON.
+      body: JSON.stringify({ action, payload })
     });
     
-    const json = await response.json();
+    const rawText = await response.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (parseError) {
+      console.error(`[fetchGAS] Error parsing JSON for action ${action}. Raw response starts with:`, rawText.substring(0, 500));
+      throw new Error(`Google Apps Script devolvió un error HTML en lugar de JSON. Verifica la consola para más detalles.`);
+    }
+
     if (!json.success) {
       throw new Error(json.error || "Error desconocido en Google Sheets");
     }

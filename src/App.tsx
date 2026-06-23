@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import { Toaster, toast } from 'react-hot-toast';
 import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
 import Dashboard from './pages/Dashboard';
 import ViverosList from './pages/viveros/ViverosList';
@@ -141,6 +141,37 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  // Detector simple de nuevas versiones (para sugerir al usuario que recargue)
+  useEffect(() => {
+    const checkForUpdates = async () => {
+      try {
+        const res = await fetch(`/?t=${Date.now()}`);
+        const text = await res.text();
+        const currentScripts = Array.from(document.scripts).map(s => s.src).filter(s => s.includes('/assets/index-'));
+        const match = text.match(/\/assets\/index-[^"]+\.js/g);
+        if (match && currentScripts.length > 0) {
+          const newScript = match[0];
+          const currentScript = currentScripts[0];
+          // Si el hash del archivo index-*.js cambió, hay una nueva versión
+          if (!currentScript.includes(newScript)) {
+            toast('¡Nueva versión de ATM disponible! Actualizando...', { 
+              icon: '🔄', 
+              duration: 4000,
+              style: { background: '#22c55e', color: 'white', fontWeight: 'bold' } 
+            });
+            setTimeout(() => window.location.reload(), 4000);
+          }
+        }
+      } catch (e) {
+        // Ignorar si hay error de red
+      }
+    };
+
+    // Revisar cada 2 minutos
+    const interval = setInterval(checkForUpdates, 1000 * 120);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <AuthProvider>
       <Toaster 

@@ -16,27 +16,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is in localStorage on mount
-    const storedUser = localStorage.getItem('viveroUser');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Error parsing stored user", e);
-      }
-    }
+    // Se elimina persistencia para forzar login al recargar (F5) o abrir nueva pestaña
     setIsLoading(false);
   }, []);
 
   const login = async (pin: string) => {
     const userData = await viveroService.login(pin);
     setUser(userData);
-    localStorage.setItem('viveroUser', JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('viveroUser');
   };
 
   return (
