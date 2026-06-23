@@ -11,6 +11,7 @@ export default function Etiquetas() {
   // Selection
   const [idBandeja, setIdBandeja] = useState('');
   const [zplCode, setZplCode] = useState('');
+  const [showZpl, setShowZpl] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -38,10 +39,13 @@ export default function Etiquetas() {
     const shortYear = (selectedLote.ano?.toString() || '').substring(2, 4);
     const trazabilidad = `${selectedLote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${selectedLote.semana || '?'}-${selectedBandeja.codigoBandeja || 'S/C'}`;
 
-    // QR URL Dinámica
-    const currentOrigin = window.location.origin;
-    const basePath = window.location.pathname.split('/etiquetas')[0];
-    const qrUrl = `${currentOrigin}${basePath}/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
+    // QR URL Dinámica con protección para localhost
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const baseUrl = isLocalhost 
+      ? 'https://cgodoychile.github.io/atm-logistica' 
+      : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
+    
+    const qrUrl = `${baseUrl}/trazabilidad?id=${encodeURIComponent(trazabilidad)}`;
 
     // Etiqueta 50x25mm a 203 DPI = Ancho ~400 puntos, Alto ~200 puntos
     // Reduje la magnificación del QR de 4 a 3 (^BQN,2,3) para asegurar que quepa toda la URL
@@ -156,7 +160,11 @@ export default function Etiquetas() {
                 </div>
                 <div className="flex flex-col items-center justify-center">
                   <QRCode 
-                    value={`${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`} 
+                    value={(() => {
+                      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                      const baseUrl = isLocalhost ? 'https://cgodoychile.github.io/atm-logistica' : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
+                      return `${baseUrl}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
+                    })()}
                     size={72} 
                     level="L" 
                   />
@@ -167,11 +175,11 @@ export default function Etiquetas() {
 
           <div className="flex gap-4">
             <button 
-              onClick={() => setZplCode(zplCode ? '' : '...')}
+              onClick={() => setShowZpl(!showZpl)}
               disabled={!zplCode}
               className="w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors disabled:opacity-50"
             >
-              <Code className="w-4 h-4" /> Ver ZPL
+              <Code className="w-4 h-4" /> {showZpl ? 'Ocultar ZPL' : 'Ver ZPL'}
             </button>
             <button onClick={handlePrintZebra} className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2">
                 <Printer className="w-5 h-5" /> Enviar a Zebra
@@ -183,7 +191,7 @@ export default function Etiquetas() {
         </div>
       </div>
 
-      {zplCode && (
+      {zplCode && showZpl && (
         <div className="bg-slate-900 rounded-xl p-6 relative group mt-8 shadow-md">
           <p className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wider">Código Generado (ZPL II)</p>
           <pre className="text-primary font-mono text-sm overflow-x-auto whitespace-pre-wrap break-all">
@@ -204,7 +212,11 @@ export default function Etiquetas() {
               
               <div style={{ position: 'absolute', right: '1mm', top: '2mm' }}>
                 <QRCode 
-                  value={`${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`}
+                  value={(() => {
+                    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                    const baseUrl = isLocalhost ? 'https://cgodoychile.github.io/atm-logistica' : `${window.location.origin}${window.location.pathname.split('/etiquetas')[0]}`;
+                    return `${baseUrl}/trazabilidad?id=${encodeURIComponent(getTrazabilidad(selectedBandeja, selectedLote, selectedEspecie))}`;
+                  })()}
                   size={50} 
                   level="L"
                 />
