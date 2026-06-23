@@ -113,7 +113,7 @@ export default function Movimientos() {
                 >
                   <option value="">Seleccione bandeja...</option>
                   {bandejas.map(b => (
-                    <option key={b.id} value={b.id}>{b.id} (Actualmente en {getMesonName(b.idMeson)})</option>
+                    <option key={b.id} value={b.id}>{b.codigoBandeja || b.id} (Actualmente en {getMesonName(b.idMeson)})</option>
                   ))}
                 </select>
               </div>

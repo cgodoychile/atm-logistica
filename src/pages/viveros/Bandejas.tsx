@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Grid3X3, Edit, Trash2, ArrowLeft } from 'lucide-react';
-import { viveroService, type Bandeja, type Meson, type Lote, type Variedad } from '../../lib/api/viveroService';
+import { viveroService, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -12,17 +12,19 @@ export default function Bandejas() {
   const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [mesones, setMesones] = useState<Meson[]>([]);
   const [lotes, setLotes] = useState<Lote[]>([]);
-  const [variedades, setVariedades] = useState<Variedad[]>([]);
+  const [especies, setEspecies] = useState<Especie[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   
   // Form state
+  const [codigoBandeja, setCodigoBandeja] = useState('');
   const [idMeson, setIdMeson] = useState(idMesonParam || '');
   const [idLote, setIdLote] = useState('');
-  const [celdas, setCeldas] = useState<number>(100);
-  const [plantasActuales, setPlantasActuales] = useState<number>(100);
+  const [cavidades, setCavidades] = useState<number>(50);
+  const [plantasActuales, setPlantasActuales] = useState<number>(50);
+  const [etapa, setEtapa] = useState('En proceso');
   const [fechaIngreso, setFechaIngreso] = useState(new Date().toISOString().split('T')[0]);
 
   useEffect(() => {
@@ -31,16 +33,16 @@ export default function Bandejas() {
 
   const loadData = async () => {
     setLoading(true);
-    const [bandejasData, mesonesData, lotesData, varData] = await Promise.all([
+    const [bandejasData, mesonesData, lotesData, espData] = await Promise.all([
       viveroService.getBandejas(idMesonParam || undefined),
       viveroService.getMesones(),
       viveroService.getLotes(),
-      viveroService.getVariedades()
+      viveroService.getEspecies()
     ]);
     setBandejas(bandejasData);
     setMesones(mesonesData);
     setLotes(lotesData);
-    setVariedades(varData);
+    setEspecies(espData);
     if (idMesonParam && !idMeson) {
       setIdMeson(idMesonParam);
     }
@@ -50,17 +52,22 @@ export default function Bandejas() {
   const openForm = (bandeja?: Bandeja) => {
     if (bandeja) {
       setEditingId(bandeja.id);
+      setCodigoBandeja(bandeja.codigoBandeja || '');
       setIdMeson(bandeja.idMeson);
       setIdLote(bandeja.idLote);
-      setCeldas(bandeja.celdas);
+      setCavidades(bandeja.cavidades || (bandeja as any).celdas || 50);
       setPlantasActuales(bandeja.plantasActuales);
+      setEtapa(bandeja.etapa || 'En proceso');
       setFechaIngreso(bandeja.fechaIngreso);
     } else {
       setEditingId(null);
+      const corr = bandejas.length + 1;
+      setCodigoBandeja(`BND-${corr.toString().padStart(5, '0')}`);
       setIdMeson(idMesonParam || '');
       setIdLote('');
-      setCeldas(100);
-      setPlantasActuales(100);
+      setCavidades(50);
+      setPlantasActuales(50);
+      setEtapa('En proceso');
       setFechaIngreso(new Date().toISOString().split('T')[0]);
     }
     setShowForm(true);
@@ -68,21 +75,32 @@ export default function Bandejas() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-        setIsSubmitting(true);
+    setIsSubmitting(true);
     try {
-if (editingId) {
-      await viveroService.actualizarBandeja(editingId, { 
-        idMeson, idLote, celdas: Number(celdas), plantasActuales: Number(plantasActuales), fechaIngreso 
-      });
-    } else {
-      await viveroService.crearBandeja({ 
-        idMeson, idLote, celdas: Number(celdas), plantasActuales: Number(plantasActuales), fechaIngreso 
-      });
-    }
-          toast.success('Guardado correctamente');
+      if (editingId) {
+        await viveroService.actualizarBandeja(editingId, { 
+          codigoBandeja: codigoBandeja.toUpperCase(),
+          idMeson, 
+          idLote, 
+          cavidades: Number(cavidades), 
+          plantasActuales: Number(plantasActuales), 
+          etapa,
+          fechaIngreso 
+        });
+      } else {
+        await viveroService.crearBandeja({ 
+          codigoBandeja: codigoBandeja.toUpperCase(),
+          idMeson, 
+          idLote, 
+          cavidades: Number(cavidades), 
+          plantasActuales: Number(plantasActuales), 
+          etapa,
+          fechaIngreso 
+        });
+      }
+      toast.success('Guardado correctamente');
       setShowForm(false);
-    loadData();
-  
+      loadData();
     } catch (error: any) {
       toast.error(error.message || 'Error al guardar');
     } finally {
@@ -92,14 +110,23 @@ if (editingId) {
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar esta Bandeja?")) {
-            try {
-await viveroService.eliminarBandeja(id);
-      loadData();
+      try {
+        await viveroService.eliminarBandeja(id);
+        loadData();
         toast.success('Eliminado correctamente');
       } catch (error: any) {
         toast.error('Error al eliminar');
       }
     }
+  };
+
+  const getTrazabilidad = (bandeja: Bandeja) => {
+    const lote = lotes.find(l => l.id === bandeja.idLote);
+    if (!lote) return bandeja.codigoBandeja || bandeja.id;
+    const especie = especies.find(e => e.id === lote.idEspecie);
+    const sigla = especie?.sigla || '???';
+    const shortYear = (lote.ano?.toString() || '').substring(2, 4);
+    return `${lote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${lote.semana || '?'}-${bandeja.codigoBandeja || 'S/C'}`;
   };
 
   const mesonActual = idMesonParam ? mesones.find(m => m.id === idMesonParam) : null;
@@ -132,6 +159,18 @@ await viveroService.eliminarBandeja(id);
             {editingId ? 'Editar Bandeja' : 'Registrar Nueva Bandeja'}
           </h2>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Código Bandeja (Ej: B001)</label>
+              <input 
+                required
+                type="text" 
+                value={codigoBandeja}
+                onChange={e => setCodigoBandeja(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono uppercase"
+              />
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Lote Asociado</label>
               <select 
@@ -142,9 +181,12 @@ await viveroService.eliminarBandeja(id);
               >
                 <option value="">Seleccione lote...</option>
                 {lotes.map(l => {
-                  const varInfo = variedades.find(v => v.id === l.idVariedad);
+                  const espInfo = especies.find(v => v.id === l.idEspecie);
+                  const sigla = espInfo?.sigla || '???';
+                  const shortYear = (l.ano?.toString() || '').substring(2, 4);
+                  const trazabilidad = `${l.numeroLote || 'L?'}-${sigla}-${shortYear}-S${l.semana || '?'}`;
                   return (
-                    <option key={l.id} value={l.id}>{l.id} - {varInfo ? varInfo.nombre : l.idVariedad}</option>
+                    <option key={l.id} value={l.id}>{trazabilidad} ({espInfo?.nombre || ''})</option>
                   );
                 })}
               </select>
@@ -168,15 +210,20 @@ await viveroService.eliminarBandeja(id);
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Total Celdas</label>
-              <input 
+              <label className="block text-sm font-medium text-slate-600 mb-1">Cavidades de la Bandeja</label>
+              <select 
                 required
-                type="number" 
-                min="1"
-                value={celdas || ''}
-                onChange={e => setCeldas(Number(e.target.value))}
+                value={cavidades}
+                onChange={e => {
+                  const val = Number(e.target.value);
+                  setCavidades(val);
+                  if (plantasActuales > val) setPlantasActuales(val);
+                }}
                 className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-              />
+              >
+                <option value={50}>50 cavidades</option>
+                <option value={72}>72 cavidades</option>
+              </select>
             </div>
 
             <div>
@@ -185,11 +232,26 @@ await viveroService.eliminarBandeja(id);
                 required
                 type="number" 
                 min="0"
-                max={celdas}
+                max={cavidades}
                 value={plantasActuales || ''}
                 onChange={e => setPlantasActuales(Number(e.target.value))}
                 className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Etapa Actual</label>
+              <select 
+                required
+                value={etapa}
+                onChange={e => setEtapa(e.target.value)}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              >
+                <option value="En proceso">En proceso</option>
+                <option value="Enraizamiento">Enraizamiento</option>
+                <option value="Aclimatización">Aclimatización</option>
+                <option value="Trasplante">Trasplante</option>
+              </select>
             </div>
 
             <div>
@@ -231,17 +293,18 @@ await viveroService.eliminarBandeja(id);
             <table className="w-full text-left text-sm text-slate-600">
               <thead className="bg-slate-50 text-slate-500 uppercase font-medium text-xs border-b border-border">
                 <tr>
-                  <th className="px-6 py-4">ID Bandeja</th>
-                  <th className="px-6 py-4">Lote Asociado</th>
+                  <th className="px-6 py-4">Cód. Bandeja</th>
+                  <th className="px-6 py-4">Trazabilidad Total</th>
                   {!idMesonParam && <th className="px-6 py-4">Mesón</th>}
+                  <th className="px-6 py-4">Etapa</th>
                   <th className="px-6 py-4">Estado (Vivas/Celdas)</th>
-                  <th className="px-6 py-4">Fecha Ingreso</th>
                   <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {bandejas.map(bandeja => {
-                  const pctSupervivencia = Math.round((bandeja.plantasActuales / bandeja.celdas) * 100);
+                  const numCavidades = bandeja.cavidades || (bandeja as any).celdas || 50;
+                  const pctSupervivencia = Math.round((bandeja.plantasActuales / numCavidades) * 100);
                   const statusColor = pctSupervivencia > 90 ? 'text-primary' : pctSupervivencia > 70 ? 'text-secondary' : 'text-red-500';
 
                   return (
@@ -249,29 +312,32 @@ await viveroService.eliminarBandeja(id);
                       <td className="px-6 py-4 font-mono text-slate-900 font-medium">
                         <div className="flex items-center gap-2">
                           <Grid3X3 className="w-4 h-4 text-primary" />
-                          {bandeja.id}
+                          {bandeja.codigoBandeja || 'S/C'}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-slate-900 font-mono text-xs flex flex-col">
-                        <span>{bandeja.idLote}</span>
-                        <span className="text-[10px] text-slate-500 font-sans mt-0.5">
-                          {variedades.find(v => v.id === lotes.find(l => l.id === bandeja.idLote)?.idVariedad)?.nombre || ''}
+                      <td className="px-6 py-4">
+                        <span className="bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs font-mono font-medium text-slate-700">
+                          {getTrazabilidad(bandeja)}
                         </span>
                       </td>
                       {!idMesonParam && (
                         <td className="px-6 py-4">
-                          {mesones.find(m => m.id === bandeja.idMeson)?.nombre || bandeja.idMeson}
+                          <span className="font-medium text-slate-700">
+                            {mesones.find(m => m.id === bandeja.idMeson)?.nombre || bandeja.idMeson}
+                          </span>
                         </td>
                       )}
+                      <td className="px-6 py-4">
+                        <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-md text-xs font-medium border border-slate-200">
+                          {bandeja.etapa || 'En proceso'}
+                        </span>
+                      </td>
                       <td className="px-6 py-4 font-medium">
                         <span className={`${statusColor} font-bold`}>{bandeja.plantasActuales}</span>
-                        <span className="text-slate-400"> / {bandeja.celdas}</span>
+                        <span className="text-slate-400"> / {numCavidades}</span>
                         <span className={`ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 ${statusColor}`}>
                           {pctSupervivencia}%
                         </span>
-                      </td>
-                      <td className="px-6 py-4 text-slate-500">
-                        {bandeja.fechaIngreso}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2">

@@ -1,94 +1,97 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, Boxes, Leaf, Calendar, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Lote, type Variedad } from '../../lib/api/viveroService';
+import { viveroService, type Lote, type Especie } from '../../lib/api/viveroService';
 
 export default function Lotes() {
+  const navigate = useNavigate();
   const [lotes, setLotes] = useState<Lote[]>([]);
-  const [variedades, setVariedades] = useState<Variedad[]>([]);
+  const [especies, setEspecies] = useState<Especie[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   
   // Form state
+  const [numeroLote, setNumeroLote] = useState('');
+  const [ano, setAno] = useState(new Date().getFullYear().toString());
+  const [semana, setSemana] = useState('');
   const [fechaSiembra, setFechaSiembra] = useState(new Date().toISOString().split('T')[0]);
-  const [idVariedad, setIdVariedad] = useState('');
+  const [idEspecie, setIdEspecie] = useState('');
   const [cantidadInicial, setCantidadInicial] = useState<number>(0);
   const [observaciones, setObservaciones] = useState('');
   
-  // New Variedad inline
-  const [isNewVariedad, setIsNewVariedad] = useState(false);
-  const [nuevaVariedadNombre, setNuevaVariedadNombre] = useState('');
-  const [nuevaVariedadEspecie, setNuevaVariedadEspecie] = useState('Nativo');
-
   useEffect(() => {
     loadData();
   }, []);
 
   const loadData = async () => {
     setLoading(true);
-    const [lotesData, varData] = await Promise.all([
+    const [lotesData, espData] = await Promise.all([
       viveroService.getLotes(),
-      viveroService.getVariedades()
+      viveroService.getEspecies()
     ]);
     setLotes(lotesData);
-    setVariedades(varData);
+    setEspecies(espData);
     setLoading(false);
   };
 
   const openForm = (lote?: Lote) => {
     if (lote) {
       setEditingId(lote.id);
+      setNumeroLote(lote.numeroLote || '');
+      setAno(lote.ano || '');
+      setSemana(lote.semana || '');
       setFechaSiembra(lote.fechaSiembra);
-      setIdVariedad(lote.idVariedad);
+      setIdEspecie(lote.idEspecie);
       setCantidadInicial(lote.cantidadInicial);
       setObservaciones(lote.observaciones || '');
     } else {
       setEditingId(null);
+      const anioActual = new Date().getFullYear().toString();
+      const lotesAnio = lotes.filter(l => l.ano === anioActual);
+      const corr = lotesAnio.length + 1;
+      setNumeroLote(`L-${anioActual}-${corr.toString().padStart(3, '0')}`);
+      setAno(anioActual);
+      setSemana('');
       setFechaSiembra(new Date().toISOString().split('T')[0]);
-      setIdVariedad('');
+      setIdEspecie('');
       setCantidadInicial(0);
       setObservaciones('');
     }
-    setIsNewVariedad(false);
     setShowForm(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    let finalVariedadId = idVariedad;
     setIsSubmitting(true);
 
     try {
-      if (isNewVariedad && nuevaVariedadNombre) {
-        const nueva = await viveroService.crearVariedad({
-          nombre: nuevaVariedadNombre,
-          especie: nuevaVariedadEspecie,
-          activa: true
-        });
-        finalVariedadId = nueva.id;
-        setVariedades([...variedades, nueva]);
-      }
-
-      if (!finalVariedadId) {
-        toast.error('Debe seleccionar o crear una variedad');
+      if (!idEspecie) {
+        toast.error('Debe seleccionar una especie');
         setIsSubmitting(false);
         return;
       }
 
       if (editingId) {
         await viveroService.actualizarLote(editingId, { 
+          numeroLote: numeroLote.toUpperCase(),
+          ano,
+          semana,
           fechaSiembra, 
-          idVariedad: finalVariedadId, 
+          idEspecie, 
           cantidadInicial: Number(cantidadInicial), 
           observaciones 
         });
         toast.success('Lote actualizado correctamente');
       } else {
         await viveroService.crearLote({ 
+          numeroLote: numeroLote.toUpperCase(),
+          ano,
+          semana,
           fechaSiembra, 
-          idVariedad: finalVariedadId, 
+          idEspecie, 
           cantidadInicial: Number(cantidadInicial), 
           observaciones 
         });
@@ -96,8 +99,6 @@ export default function Lotes() {
       }
 
       setShowForm(false);
-      setIsNewVariedad(false);
-      setNuevaVariedadNombre('');
       loadData();
     } catch (error: any) {
       toast.error(error.message || 'Error al guardar el lote');
@@ -108,9 +109,9 @@ export default function Lotes() {
 
   const handleDelete = async (id: string) => {
     if (window.confirm("¿Está seguro de eliminar este Lote?")) {
-            try {
-await viveroService.eliminarLote(id);
-      loadData();
+      try {
+        await viveroService.eliminarLote(id);
+        loadData();
         toast.success('Eliminado correctamente');
       } catch (error: any) {
         toast.error('Error al eliminar');
@@ -118,14 +119,15 @@ await viveroService.eliminarLote(id);
     }
   };
 
-  const getVariedadName = (id: string) => variedades.find(v => v.id === id)?.nombre || 'Desconocida';
+  const getEspecieName = (id: string) => especies.find(v => v.id === id)?.nombre || 'Desconocida';
+  const getEspecieSigla = (id: string) => especies.find(v => v.id === id)?.sigla || '???';
 
   return (
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de Lotes</h1>
-          <p className="text-slate-500 mt-1">Control de siembra y correlativos automáticos.</p>
+          <p className="text-slate-500 mt-1">Control de siembra y parámetros para trazabilidad.</p>
         </div>
         <button 
           onClick={() => openForm()}
@@ -143,6 +145,42 @@ await viveroService.eliminarLote(id);
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="col-span-1">
+                  <label className="block text-sm font-medium text-slate-600 mb-1">N° Lote (Ej: L1)</label>
+                  <input 
+                    required
+                    type="text" 
+                    value={numeroLote}
+                    onChange={e => setNumeroLote(e.target.value)}
+                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
+                  />
+                </div>
+                <div className="col-span-1">
+                  <label className="block text-sm font-medium text-slate-600 mb-1">Año</label>
+                  <input 
+                    required
+                    type="text" 
+                    value={ano}
+                    maxLength={4}
+                    onChange={e => setAno(e.target.value.replace(/\D/g, ''))}
+                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
+                  />
+                </div>
+                <div className="col-span-1">
+                  <label className="block text-sm font-medium text-slate-600 mb-1">Semana</label>
+                  <input 
+                    required
+                    type="text" 
+                    value={semana}
+                    maxLength={2}
+                    onChange={e => setSemana(e.target.value.replace(/\D/g, ''))}
+                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
+                    placeholder="Ej. 15"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-slate-600 mb-1">Fecha de Siembra</label>
                 <input 
@@ -153,79 +191,52 @@ await viveroService.eliminarLote(id);
                   className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="block text-sm font-medium text-slate-600">Variedad</label>
-                  {!editingId && (
-                    <button 
-                      type="button"
-                      onClick={() => setIsNewVariedad(!isNewVariedad)}
-                      className="text-xs text-primary hover:text-secondary font-medium"
-                    >
-                      {isNewVariedad ? 'Seleccionar existente' : '+ Crear nueva'}
-                    </button>
-                  )}
-                </div>
-                
-                {isNewVariedad ? (
-                  <div className="flex gap-2">
-                    <input 
-                      required
-                      type="text" 
-                      value={nuevaVariedadNombre}
-                      onChange={e => setNuevaVariedadNombre(e.target.value)}
-                      placeholder="Nombre (ej. Quillay)"
-                      className="flex-1 bg-slate-50 border border-primary/50 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                    />
-                    <select 
-                      value={nuevaVariedadEspecie}
-                      onChange={e => setNuevaVariedadEspecie(e.target.value)}
-                      className="bg-slate-50 border border-primary/50 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-1 focus:ring-primary"
-                    >
-                      <option value="Nativo">Nativo</option>
-                      <option value="Exótico">Exótico</option>
-                    </select>
-                  </div>
-                ) : (
-                  <select 
-                    required
-                    value={idVariedad}
-                    onChange={e => setIdVariedad(e.target.value)}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="">Seleccione variedad...</option>
-                    {variedades.map(v => (
-                      <option key={v.id} value={v.id}>{v.nombre} ({v.especie})</option>
-                    ))}
-                  </select>
-                )}
-              </div>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">Cantidad Inicial (Semillas/Plantas)</label>
-                <input 
+                <label className="block text-sm font-medium text-slate-600 mb-1">Especie</label>
+                <select 
                   required
-                  type="number" 
-                  min="1"
-                  value={cantidadInicial || ''}
-                  onChange={e => setCantidadInicial(Number(e.target.value))}
+                  value={idEspecie}
+                  onChange={e => {
+                    if (e.target.value === 'NEW') {
+                      navigate('/especies');
+                    } else {
+                      setIdEspecie(e.target.value);
+                    }
+                  }}
                   className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                  placeholder="Ej. 5000"
-                />
+                >
+                  <option value="">Seleccione especie...</option>
+                  {especies.map(v => (
+                    <option key={v.id} value={v.id}>{v.nombre} ({v.sigla})</option>
+                  ))}
+                  <option value="NEW" className="font-bold text-primary bg-primary/10">+ Crear Nueva Especie</option>
+                </select>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">Observaciones</label>
-                <input 
-                  type="text" 
-                  value={observaciones}
-                  onChange={e => setObservaciones(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                  placeholder="Opcional"
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600 mb-1">Cantidad (Semillas)</label>
+                  <input 
+                    required
+                    type="number" 
+                    min="1"
+                    value={cantidadInicial || ''}
+                    onChange={e => setCantidadInicial(Number(e.target.value))}
+                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600 mb-1">Observaciones</label>
+                  <input 
+                    type="text" 
+                    value={observaciones}
+                    onChange={e => setObservaciones(e.target.value)}
+                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                </div>
               </div>
             </div>
 
@@ -257,53 +268,61 @@ await viveroService.eliminarLote(id);
             <table className="w-full text-left text-sm text-slate-600">
               <thead className="bg-slate-50 text-slate-500 uppercase font-medium text-xs border-b border-border">
                 <tr>
-                  <th className="px-6 py-4">ID Lote</th>
-                  <th className="px-6 py-4">Variedad</th>
+                  <th className="px-6 py-4">Lote Interno</th>
+                  <th className="px-6 py-4">Trazabilidad Base</th>
+                  <th className="px-6 py-4">Especie</th>
                   <th className="px-6 py-4">Fecha Siembra</th>
                   <th className="px-6 py-4 text-right">Cant. Inicial</th>
-                  <th className="px-6 py-4">Observaciones</th>
                   <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {lotes.map(lote => (
-                  <tr key={lote.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4 font-mono text-slate-900 font-medium">
-                      <div className="flex items-center gap-2">
-                        <Boxes className="w-4 h-4 text-primary" />
-                        {lote.id}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-slate-900">
-                      <div className="flex items-center gap-2">
-                        <Leaf className="w-4 h-4 text-secondary" />
-                        {getVariedadName(lote.idVariedad)}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-slate-400" />
-                        {lote.fechaSiembra}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-right font-medium text-slate-900">
-                      {new Intl.NumberFormat('es-CL').format(lote.cantidadInicial)}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500 truncate max-w-[200px]">
-                      {lote.observaciones || '-'}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2">
-                        <button onClick={() => openForm(lote)} className="text-slate-400 hover:text-secondary" title="Editar">
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button onClick={() => handleDelete(lote.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {lotes.map(lote => {
+                  const sigla = getEspecieSigla(lote.idEspecie);
+                  const shortYear = (lote.ano?.toString() || '').substring(2, 4);
+                  const trazabilidad = `${lote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${lote.semana || '?'}`;
+                  
+                  return (
+                    <tr key={lote.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-6 py-4 font-mono text-slate-900 font-medium">
+                        <div className="flex items-center gap-2">
+                          <Boxes className="w-4 h-4 text-primary" />
+                          {lote.numeroLote}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs font-mono font-medium text-slate-700">
+                          {trazabilidad}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-slate-900">
+                        <div className="flex items-center gap-2">
+                          <Leaf className="w-4 h-4 text-secondary" />
+                          {getEspecieName(lote.idEspecie)}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-slate-400" />
+                          {lote.fechaSiembra}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right font-medium text-slate-900">
+                        {new Intl.NumberFormat('es-CL').format(lote.cantidadInicial)}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button onClick={() => openForm(lote)} className="text-slate-400 hover:text-secondary" title="Editar">
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button onClick={() => handleDelete(lote.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {lotes.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-6 py-8 text-center text-slate-500">

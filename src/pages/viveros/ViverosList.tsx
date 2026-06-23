@@ -193,12 +193,18 @@ export default function ViverosList() {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-border">
+              <div className="mt-6 pt-4 border-t border-border space-y-2">
+                <button 
+                  onClick={() => navigate(`/viveros/${vivero.id}`)}
+                  className="w-full flex justify-center items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-colors"
+                >
+                  Ficha Analítica <ArrowRight className="w-4 h-4" />
+                </button>
                 <button 
                   onClick={() => handleVerMesones(vivero.id)}
-                  className="w-full flex justify-center items-center gap-2 text-sm font-medium text-primary hover:text-secondary transition-colors"
+                  className="w-full flex justify-center items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                 >
-                  Ver Mesones <ArrowRight className="w-4 h-4" />
+                  Gestionar Mesones
                 </button>
               </div>
             </div>

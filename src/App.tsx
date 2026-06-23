@@ -6,7 +6,7 @@ import { cn } from './lib/utils';
 import Dashboard from './pages/Dashboard';
 import ViverosList from './pages/viveros/ViverosList';
 import Lotes from './pages/viveros/Lotes';
-import Variedades from './pages/viveros/Variedades';
+import Especies from './pages/viveros/Especies';
 import Movimientos from './pages/viveros/Movimientos';
 import Mortalidad from './pages/viveros/Mortalidad';
 import Produccion from './pages/viveros/Produccion';
@@ -14,6 +14,8 @@ import Etiquetas from './pages/viveros/Etiquetas';
 import Informes from './pages/viveros/Informes';
 import Mesones from './pages/viveros/Mesones';
 import Bandejas from './pages/viveros/Bandejas';
+import Scanner from './pages/viveros/Scanner';
+import ViveroDetails from './pages/viveros/ViveroDetails';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
@@ -35,7 +37,7 @@ function Layout({ children }: { children: React.ReactNode }) {
     { name: 'Dashboard KPI', path: '/', icon: <LayoutDashboard className="w-5 h-5" /> },
     { name: 'Viveros y Mesones', path: '/viveros', icon: <Trees className="w-5 h-5" /> },
     { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-5 h-5" /> },
-    { name: 'Variedades', path: '/variedades', icon: <Leaf className="w-5 h-5" /> },
+    { name: 'Especies', path: '/especies', icon: <Leaf className="w-5 h-5" /> },
     { name: 'Movimientos', path: '/movimientos', icon: <ArrowRightLeft className="w-5 h-5" /> },
     { name: 'Mortalidad', path: '/mortalidad', icon: <AlertTriangle className="w-5 h-5" /> },
     { name: 'Producción', path: '/produccion', icon: <Factory className="w-5 h-5" /> },
@@ -141,7 +143,36 @@ function Layout({ children }: { children: React.ReactNode }) {
 function App() {
   return (
     <AuthProvider>
-      <Toaster position="top-right" />
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          success: {
+            style: {
+              background: '#ecfccb', // bg-lime-100
+              color: '#3f6212', // text-lime-900
+              border: '1px solid #a3e635',
+              fontWeight: 'bold',
+            },
+            iconTheme: {
+              primary: '#65a30d',
+              secondary: '#fff',
+            },
+          },
+          error: {
+            style: {
+              background: '#fee2e2', // bg-red-100
+              color: '#991b1b', // text-red-900
+              border: '1px solid #f87171',
+              fontWeight: 'bold',
+            },
+            iconTheme: {
+              primary: '#dc2626',
+              secondary: '#fff',
+            },
+          },
+        }}
+      />
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -152,7 +183,7 @@ function App() {
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/viveros" element={<ViverosList />} />
                   <Route path="/lotes" element={<Lotes />} />
-                  <Route path="/variedades" element={<Variedades />} />
+                  <Route path="/especies" element={<Especies />} />
                   <Route path="/movimientos" element={<Movimientos />} />
                   <Route path="/mortalidad" element={<Mortalidad />} />
                   <Route path="/produccion" element={<Produccion />} />
@@ -160,6 +191,8 @@ function App() {
                   <Route path="/informes" element={<Informes />} />
                   <Route path="/mesones" element={<Mesones />} />
                   <Route path="/bandejas" element={<Bandejas />} />
+                  <Route path="/trazabilidad" element={<Scanner />} />
+                  <Route path="/viveros/:id" element={<ViveroDetails />} />
                 </Routes>
               </Layout>
             </ProtectedRoute>

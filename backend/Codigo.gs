@@ -14,13 +14,13 @@
 const DATABASE_SCHEMA = {
   "USUARIOS": ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO"],
   "VIVEROS": ["ID_VIVERO", "NOMBRE", "UBICACION", "RESPONSABLE", "ACTIVO"],
-  "MESONES": ["ID_MESON", "ID_VIVERO", "NOMBRE", "CAPACIDAD_BANDEJAS"],
-  "VARIEDADES": ["ID_VARIEDAD", "NOMBRE", "ESPECIE", "ACTIVA"],
-  "LOTES": ["ID_LOTE", "FECHA_SIEMBRA", "ID_VARIEDAD", "CANTIDAD_INICIAL", "OBSERVACIONES"],
-  "BANDEJAS": ["ID_BANDEJA", "ID_LOTE", "ID_MESON", "CELDAS", "PLANTAS_ACTUALES", "FECHA_INGRESO"],
+  "MESONES": ["ID_MESON", "ID_VIVERO", "NOMBRE", "CODIGO_UNICO", "CAPACIDAD_BANDEJAS"],
+  "ESPECIES": ["ID_ESPECIE", "NOMBRE", "SIGLA", "ACTIVA"],
+  "LOTES": ["ID_LOTE", "NUMERO_LOTE", "FECHA_SIEMBRA", "ID_ESPECIE", "ANO", "SEMANA", "CANTIDAD_INICIAL", "OBSERVACIONES"],
+  "BANDEJAS": ["ID_BANDEJA", "CODIGO_BANDEJA", "ID_LOTE", "ID_MESON", "CAVIDADES", "ETAPA", "PLANTAS_ACTUALES", "FECHA_INGRESO"],
   "MOVIMIENTOS": ["ID_MOVIMIENTO", "FECHA", "ID_BANDEJA", "DESDE_MESON", "HACIA_MESON", "USUARIO"],
-  "MORTALIDAD": ["ID_MORTALIDAD", "FECHA", "ID_LOTE", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
-  "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_LOTE", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"]
+  "MORTALIDAD": ["ID_MORTALIDAD", "FECHA", "ID_BANDEJA", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
+  "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"]
 };
 
 function setupDatabase() {
@@ -85,7 +85,7 @@ function doPost(e) {
       // CREATE
       case "CREATE_VIVERO": responseData = createRecord("VIVEROS", payload); break;
       case "CREATE_MESON": responseData = createRecord("MESONES", payload); break;
-      case "CREATE_VARIEDAD": responseData = createRecord("VARIEDADES", payload); break;
+      case "CREATE_ESPECIE": responseData = createRecord("ESPECIES", payload); break;
       case "CREATE_LOTE": responseData = createRecord("LOTES", payload); break;
       case "CREATE_BANDEJA": responseData = createRecord("BANDEJAS", payload); break;
       
@@ -97,12 +97,14 @@ function doPost(e) {
       // UPDATE
       case "UPDATE_VIVERO": responseData = updateRecord("VIVEROS", payload.id, payload); break;
       case "UPDATE_MESON": responseData = updateRecord("MESONES", payload.id, payload); break;
+      case "UPDATE_ESPECIE": responseData = updateRecord("ESPECIES", payload.id, payload); break;
       case "UPDATE_LOTE": responseData = updateRecord("LOTES", payload.id, payload); break;
       case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
       
       // DELETE
       case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id); break;
       case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id); break;
+      case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id); break;
       case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id); break;
       case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id); break;
 
@@ -141,13 +143,13 @@ function getAllData() {
   return {
     usuarios: getRecords("USUARIOS", ["id", "nombre", "pin", "rol", "activo"]),
     viveros: getRecords("VIVEROS", ["id", "nombre", "ubicacion", "responsable", "activo"]),
-    mesones: getRecords("MESONES", ["id", "idVivero", "nombre", "capacidadBandejas"]),
-    variedades: getRecords("VARIEDADES", ["id", "nombre", "especie", "activa"]),
-    lotes: getRecords("LOTES", ["id", "fechaSiembra", "idVariedad", "cantidadInicial", "observaciones"]),
-    bandejas: getRecords("BANDEJAS", ["id", "idLote", "idMeson", "celdas", "plantasActuales", "fechaIngreso"]),
+    mesones: getRecords("MESONES", ["id", "idVivero", "nombre", "codigoUnico", "capacidadBandejas"]),
+    especies: getRecords("ESPECIES", ["id", "nombre", "sigla", "activa"]),
+    lotes: getRecords("LOTES", ["id", "numeroLote", "fechaSiembra", "idEspecie", "ano", "semana", "cantidadInicial", "observaciones"]),
+    bandejas: getRecords("BANDEJAS", ["id", "codigoBandeja", "idLote", "idMeson", "cavidades", "etapa", "plantasActuales", "fechaIngreso"]),
     movimientos: getRecords("MOVIMIENTOS", ["id", "fecha", "idBandeja", "desdeMeson", "haciaMeson", "usuario"]),
-    mortalidad: getRecords("MORTALIDAD", ["id", "fecha", "idLote", "cantidad", "tipoMuerte", "observacion"]),
-    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idLote", "alturaPromedio", "diametro", "observacion"])
+    mortalidad: getRecords("MORTALIDAD", ["id", "fecha", "idBandeja", "cantidad", "tipoMuerte", "observacion"]),
+    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idBandeja", "alturaPromedio", "diametro", "observacion"])
   };
 }
 

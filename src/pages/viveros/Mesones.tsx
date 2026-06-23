@@ -18,6 +18,7 @@ export default function Mesones() {
   
   // Form state
   const [nombre, setNombre] = useState('');
+  const [codigoUnico, setCodigoUnico] = useState('');
   const [capacidadBandejas, setCapacidadBandejas] = useState<number>(0);
   const [idVivero, setIdVivero] = useState(idViveroParam || '');
 
@@ -43,13 +44,18 @@ export default function Mesones() {
     if (meson) {
       setEditingId(meson.id);
       setNombre(meson.nombre);
+      setCodigoUnico(meson.codigoUnico || '');
       setCapacidadBandejas(meson.capacidadBandejas);
       setIdVivero(meson.idVivero);
     } else {
       setEditingId(null);
-      setNombre('');
-      setCapacidadBandejas(0);
-      setIdVivero(idViveroParam || '');
+      const targetVivero = idViveroParam || (viveros.length > 0 ? viveros[0].id : '');
+      const mesonesVivero = mesones.filter(m => m.idVivero === targetVivero);
+      const corr = mesonesVivero.length + 1;
+      setNombre(`Mesón ${corr}`);
+      setCodigoUnico(`M-${corr.toString().padStart(3, '0')}`);
+      setCapacidadBandejas(100);
+      setIdVivero(targetVivero);
     }
     setShowForm(true);
   };
@@ -59,10 +65,10 @@ export default function Mesones() {
     setIsSubmitting(true);
     try {
       if (editingId) {
-        await viveroService.actualizarMeson(editingId, { nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+        await viveroService.actualizarMeson(editingId, { nombre, codigoUnico: codigoUnico.toUpperCase(), capacidadBandejas: Number(capacidadBandejas), idVivero });
         toast.success('Mesón actualizado');
       } else {
-        await viveroService.crearMeson({ nombre, capacidadBandejas: Number(capacidadBandejas), idVivero });
+        await viveroService.crearMeson({ nombre, codigoUnico: codigoUnico.toUpperCase(), capacidadBandejas: Number(capacidadBandejas), idVivero });
         toast.success('Mesón creado');
       }
       setShowForm(false);
@@ -147,6 +153,17 @@ export default function Mesones() {
               />
             </div>
             <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Código Único (Ej: M1)</label>
+              <input 
+                required
+                type="text" 
+                value={codigoUnico}
+                onChange={e => setCodigoUnico(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
+                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
+                placeholder="Ej. M1"
+              />
+            </div>
+            <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Capacidad (Bandejas)</label>
               <input 
                 required
@@ -187,7 +204,10 @@ export default function Mesones() {
             <div key={meson.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900">{meson.nombre}</h3>
+                  <h3 className="text-xl font-bold text-slate-900">
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-sm font-mono mr-2 text-slate-500 border border-slate-200">{meson.codigoUnico || 'S/C'}</span>
+                    {meson.nombre}
+                  </h3>
                   <p className="text-xs text-slate-500 font-mono mt-1">{meson.id}</p>
                 </div>
                 <div className="flex gap-2">

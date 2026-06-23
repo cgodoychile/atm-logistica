@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Plus, TrendingUp } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Crecimiento, type Lote } from '../../lib/api/viveroService';
+import { viveroService, type Crecimiento, type Bandeja } from '../../lib/api/viveroService';
 
 export default function Produccion() {
   const [crecimientos, setCrecimientos] = useState<Crecimiento[]>([]);
-  const [lotes, setLotes] = useState<Lote[]>([]);
+  const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
-  const [idLote, setIdLote] = useState('');
+  const [idBandeja, setIdBandeja] = useState('');
   const [alturaPromedio, setAlturaPromedio] = useState<number>(0);
   const [diametro, setDiametro] = useState<number>(0);
   const [observacion, setObservacion] = useState('');
@@ -23,22 +23,22 @@ export default function Produccion() {
 
   const loadData = async () => {
     setLoading(true);
-    const [crecData, lotesData] = await Promise.all([
+    const [crecData, bandejasData] = await Promise.all([
       viveroService.getCrecimientos(),
-      viveroService.getLotes()
+      viveroService.getBandejas()
     ]);
     setCrecimientos(crecData);
-    setLotes(lotesData);
+    setBandejas(bandejasData);
     setLoading(false);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!idLote) return;
+    if (!idBandeja) return;
     setIsSubmitting(true);
     try {
       await viveroService.registrarCrecimiento({
-        idLote,
+        idBandeja,
         fecha,
         alturaPromedio: Number(alturaPromedio),
         diametro: Number(diametro),
@@ -46,7 +46,7 @@ export default function Produccion() {
       });
       toast.success('Muestra registrada correctamente');
       setShowForm(false);
-      setIdLote('');
+      setIdBandeja('');
       setAlturaPromedio(0);
       setDiametro(0);
       setObservacion('');
@@ -92,16 +92,16 @@ export default function Produccion() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Lote</label>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Bandeja</label>
               <select 
                 required
-                value={idLote}
-                onChange={e => setIdLote(e.target.value)}
+                value={idBandeja}
+                onChange={e => setIdBandeja(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
-                <option value="">Seleccione lote...</option>
-                {lotes.map(l => (
-                  <option key={l.id} value={l.id}>{l.id} (Siembra: {l.fechaSiembra})</option>
+                <option value="">Seleccione bandeja...</option>
+                {bandejas.map(b => (
+                  <option key={b.id} value={b.id}>{b.codigoBandeja || b.id} (Vivas: {b.plantasActuales})</option>
                 ))}
               </select>
             </div>
@@ -174,7 +174,7 @@ export default function Produccion() {
               <tr>
                 <th className="px-6 py-4">ID Muestra</th>
                 <th className="px-6 py-4">Fecha</th>
-                <th className="px-6 py-4">Lote</th>
+                <th className="px-6 py-4">Bandeja</th>
                 <th className="px-6 py-4 text-right">Altura Promedio</th>
                 <th className="px-6 py-4 text-right">Diámetro Cuello</th>
                 <th className="px-6 py-4">Observaciones</th>
@@ -185,7 +185,7 @@ export default function Produccion() {
                 <tr key={crec.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-6 py-4 font-mono text-slate-500 text-xs">{crec.id}</td>
                   <td className="px-6 py-4 font-medium text-slate-900">{crec.fecha}</td>
-                  <td className="px-6 py-4 font-mono font-bold text-primary">{crec.idLote}</td>
+                  <td className="px-6 py-4 font-mono font-bold text-primary">{(crec as any).idBandeja || (crec as any).idLote}</td>
                   <td className="px-6 py-4 text-right font-medium text-slate-900">{crec.alturaPromedio} cm</td>
                   <td className="px-6 py-4 text-right font-medium text-slate-900">{crec.diametro} mm</td>
                   <td className="px-6 py-4 text-slate-500 text-xs">{crec.observacion || '-'}</td>

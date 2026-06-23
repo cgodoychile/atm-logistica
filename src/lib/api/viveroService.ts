@@ -1,8 +1,8 @@
 // ==========================================
 // CONFIGURACIÓN DE CONEXIÓN
 // ==========================================
-// TODO: Reemplaza esta URL con la que te entregue Google al "Implementar como Aplicación Web"
-export const GAS_URL = "https://script.google.com/macros/s/AKfycbyLdWUBU0CUOAnIaZyDwT0L2bA9dKxzuoaihNubChyX_iBl5dDt-gk-XfuJqX1lPijfIg/exec";
+// URL actualizada del backend en Google Apps Script
+export const GAS_URL = 'https://script.google.com/macros/s/AKfycbyLdWUBU0CUOAnIaZyDwT0L2bA9dKxzuoaihNubChyX_iBl5dDt-gk-XfuJqX1lPijfIg/exec';
 
 // Interfaces
 export interface Usuario {
@@ -25,29 +25,35 @@ export interface Meson {
   id: string;
   idVivero: string;
   nombre: string;
+  codigoUnico: string;
   capacidadBandejas: number;
 }
 
-export interface Variedad {
+export interface Especie {
   id: string;
   nombre: string;
-  especie: string;
+  sigla: string;
   activa: boolean;
 }
 
 export interface Lote {
   id: string;
+  numeroLote: string;
   fechaSiembra: string;
-  idVariedad: string;
+  idEspecie: string;
+  ano: string;
+  semana: string;
   cantidadInicial: number;
   observaciones: string;
 }
 
 export interface Bandeja {
   id: string;
+  codigoBandeja: string;
   idLote: string;
   idMeson: string;
-  celdas: number;
+  cavidades: number;
+  etapa: string;
   plantasActuales: number;
   fechaIngreso: string;
 }
@@ -64,7 +70,7 @@ export interface Movimiento {
 export interface Mortalidad {
   id: string;
   fecha: string;
-  idLote: string;
+  idBandeja: string;
   cantidad: number;
   tipoMuerte: string;
   observacion: string;
@@ -73,10 +79,37 @@ export interface Mortalidad {
 export interface Crecimiento {
   id: string;
   fecha: string;
-  idLote: string;
+  idBandeja: string;
   alturaPromedio: number;
   diametro: number;
   observacion: string;
+}
+
+export interface Manejo {
+  id: string;
+  idLugar: string;
+  tipoLugar: 'VIVERO' | 'MESON';
+  fecha: string;
+  tipoManejo: string;
+  usuario: string;
+  observaciones: string;
+}
+
+export interface Mantencion {
+  id: string;
+  idBandeja: string;
+  fecha: string;
+  tipoMantencion: string;
+  usuario: string;
+  observaciones: string;
+}
+
+export interface Meta {
+  id: string;
+  mes: string;
+  ano: string;
+  cantidadObjetivo: number;
+  observaciones: string;
 }
 
 // ==========================================
@@ -117,12 +150,45 @@ export const viveroService = {
   // Inicialización (Trae todo de un golpe)
   hydrate: async () => {
     cacheData = await fetchGAS("GET_ALL_DATA");
+    if (cacheData) {
+      // Normalizar las llaves primarias de Google Sheets para que siempre sean 'id'
+      const normalize = (arr: any[], idKey: string) => {
+        if (!arr) return [];
+        return arr.map(item => {
+          // Busca la llave que coincida ignorando mayúsculas/espacios/guiones, o usa la primera
+          const target = idKey.toLowerCase();
+          const realKey = Object.keys(item).find(k => k.toLowerCase().replace(/[^a-z]/g, '') === target) || Object.keys(item)[0];
+          
+          // Si el usuario cambió la cabecera ID_ESPECIE por ID_VARIEDAD, la forzamos a idEspecie
+          const idEspecieAlias = item.idEspecie || item.idvariedad || item.idVariedad || item.id_variedad;
+          
+          return { 
+            ...item, 
+            id: item[realKey] || item.id,
+            idEspecie: idEspecieAlias 
+          };
+        }).filter(item => item.id); // Eliminar filas que vengan completamente sin ID
+      };
+      
+      cacheData.viveros = normalize(cacheData.viveros, 'idvivero');
+      cacheData.mesones = normalize(cacheData.mesones, 'idmeson');
+      cacheData.especies = normalize(cacheData.especies, 'idespecie');
+      cacheData.lotes = normalize(cacheData.lotes, 'idlote');
+      cacheData.bandejas = normalize(cacheData.bandejas, 'idbandeja');
+      cacheData.movimientos = normalize(cacheData.movimientos, 'idmovimiento');
+      cacheData.mortalidad = normalize(cacheData.mortalidad, 'idmortalidad');
+      cacheData.crecimientos = normalize(cacheData.crecimientos, 'idcrecimiento');
+      cacheData.manejos = normalize(cacheData.manejos, 'idmanejo');
+      cacheData.mantenciones = normalize(cacheData.mantenciones, 'idmantencion');
+      cacheData.metas = normalize(cacheData.metas, 'idmeta');
+    }
     return cacheData;
   },
 
   // AUTH
   login: async (pin: string): Promise<Omit<Usuario, 'pin'>> => {
     const user = await fetchGAS("LOGIN", { pin });
+    if (user && user.idUsuario) user.id = user.idUsuario;
     return user;
   },
 
@@ -140,14 +206,16 @@ export const viveroService = {
     if (idVivero) return cacheData.mesones.filter((m: Meson) => m.idVivero === idVivero);
     return cacheData.mesones;
   },
-  getVariedades: async (): Promise<Variedad[]> => { 
+  getEspecies: async (): Promise<Especie[]> => { 
     await viveroService._ensureCache();
-    return cacheData.variedades; 
+    return cacheData.especies;
   },
-  getLotes: async (): Promise<Lote[]> => { 
+  getLotes: async (idEspecie?: string): Promise<Lote[]> => { 
     await viveroService._ensureCache();
+    if (idEspecie) return cacheData.lotes.filter((l: Lote) => l.idEspecie === idEspecie);
     return cacheData.lotes; 
   },
+
   getBandejas: async (idMeson?: string): Promise<Bandeja[]> => { 
     await viveroService._ensureCache();
     if (idMeson) return cacheData.bandejas.filter((b: Bandeja) => b.idMeson === idMeson);
@@ -161,96 +229,185 @@ export const viveroService = {
     await viveroService._ensureCache();
     return cacheData.mortalidad; 
   },
-  getCrecimientos: async (idLote?: string): Promise<Crecimiento[]> => { 
+  getCrecimientos: async (idBandeja?: string): Promise<Crecimiento[]> => { 
     await viveroService._ensureCache();
-    if (idLote) return cacheData.crecimientos.filter((c: Crecimiento) => c.idLote === idLote);
+    if (idBandeja) return cacheData.crecimientos.filter((c: Crecimiento) => c.idBandeja === idBandeja);
     return cacheData.crecimientos;
+  },
+  getManejos: async (idLugar?: string): Promise<Manejo[]> => { 
+    await viveroService._ensureCache();
+    if (idLugar) return cacheData.manejos.filter((m: Manejo) => m.idLugar === idLugar);
+    return cacheData.manejos;
+  },
+  getMantenciones: async (idBandeja?: string): Promise<Mantencion[]> => { 
+    await viveroService._ensureCache();
+    if (idBandeja) return cacheData.mantenciones.filter((m: Mantencion) => m.idBandeja === idBandeja);
+    return cacheData.mantenciones;
+  },
+  getMetas: async (): Promise<Meta[]> => {
+    await viveroService._ensureCache();
+    return cacheData.metas || [];
   },
 
   // CREATE / UPDATE / DELETE
-  // Después de cada operación que cambie datos, recargamos el caché masivo
+  // Actualización optimista de caché para que la UI no se bloquee
   crearVivero: async (data: Omit<Vivero, 'id'>): Promise<Vivero> => {
     const res = await fetchGAS("CREATE_VIVERO", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Vivero;
+    if (cacheData) cacheData.viveros.push(newObj);
+    viveroService.hydrate(); // Background sync
+    return newObj;
   },
   actualizarVivero: async (id: string, data: Partial<Vivero>): Promise<Vivero> => {
-    const res = await fetchGAS("UPDATE_VIVERO", { id, ...data });
-    await viveroService.hydrate();
-    return res;
+    await fetchGAS("UPDATE_VIVERO", { id, ...data });
+    if (cacheData) {
+      const idx = cacheData.viveros.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.viveros[idx] = { ...cacheData.viveros[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Vivero;
   },
   eliminarVivero: async (id: string): Promise<void> => {
     await fetchGAS("DELETE_VIVERO", { id });
-    await viveroService.hydrate();
+    if (cacheData) cacheData.viveros = cacheData.viveros.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
   },
 
   crearMeson: async (data: Omit<Meson, 'id'>): Promise<Meson> => {
     const res = await fetchGAS("CREATE_MESON", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Meson;
+    if (cacheData) cacheData.mesones.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
   actualizarMeson: async (id: string, data: Partial<Meson>): Promise<Meson> => {
-    const res = await fetchGAS("UPDATE_MESON", { id, ...data });
-    await viveroService.hydrate();
-    return res;
+    await fetchGAS("UPDATE_MESON", { id, ...data });
+    if (cacheData) {
+      const idx = cacheData.mesones.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.mesones[idx] = { ...cacheData.mesones[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Meson;
   },
   eliminarMeson: async (id: string): Promise<void> => {
     await fetchGAS("DELETE_MESON", { id });
-    await viveroService.hydrate();
+    if (cacheData) cacheData.mesones = cacheData.mesones.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
   },
 
-  crearVariedad: async (data: Omit<Variedad, 'id'>): Promise<Variedad> => {
-    const res = await fetchGAS("CREATE_VARIEDAD", data);
-    await viveroService.hydrate();
-    return res;
+  crearEspecie: async (data: Omit<Especie, 'id'>): Promise<Especie> => {
+    const res = await fetchGAS("CREATE_ESPECIE", data);
+    const newObj = { ...data, id: res.id } as Especie;
+    if (cacheData) cacheData.especies.push(newObj);
+    viveroService.hydrate();
+    return newObj;
+  },
+  actualizarEspecie: async (id: string, data: Partial<Especie>): Promise<Especie> => {
+    await fetchGAS("UPDATE_ESPECIE", { id, ...data });
+    if (cacheData) {
+      const idx = cacheData.especies.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.especies[idx] = { ...cacheData.especies[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Especie;
+  },
+  eliminarEspecie: async (id: string): Promise<boolean> => {
+    await fetchGAS("DELETE_ESPECIE", { id });
+    if (cacheData) cacheData.especies = cacheData.especies.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
+    return true;
   },
 
   crearLote: async (data: Omit<Lote, 'id'>): Promise<Lote> => {
     const res = await fetchGAS("CREATE_LOTE", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Lote;
+    if (cacheData) cacheData.lotes.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
   actualizarLote: async (id: string, data: Partial<Lote>): Promise<Lote> => {
-    const res = await fetchGAS("UPDATE_LOTE", { id, ...data });
-    await viveroService.hydrate();
-    return res;
+    await fetchGAS("UPDATE_LOTE", { id, ...data });
+    if (cacheData) {
+      const idx = cacheData.lotes.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.lotes[idx] = { ...cacheData.lotes[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Lote;
   },
   eliminarLote: async (id: string): Promise<void> => {
     await fetchGAS("DELETE_LOTE", { id });
-    await viveroService.hydrate();
+    if (cacheData) cacheData.lotes = cacheData.lotes.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
   },
 
   crearBandeja: async (data: Omit<Bandeja, 'id'>): Promise<Bandeja> => {
     const res = await fetchGAS("CREATE_BANDEJA", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Bandeja;
+    if (cacheData) cacheData.bandejas.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
   actualizarBandeja: async (id: string, data: Partial<Bandeja>): Promise<Bandeja> => {
-    const res = await fetchGAS("UPDATE_BANDEJA", { id, ...data });
-    await viveroService.hydrate();
-    return res;
+    await fetchGAS("UPDATE_BANDEJA", { id, ...data });
+    if (cacheData) {
+      const idx = cacheData.bandejas.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.bandejas[idx] = { ...cacheData.bandejas[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Bandeja;
   },
   eliminarBandeja: async (id: string): Promise<void> => {
     await fetchGAS("DELETE_BANDEJA", { id });
-    await viveroService.hydrate();
+    if (cacheData) cacheData.bandejas = cacheData.bandejas.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
   },
 
   registrarMovimiento: async (data: Omit<Movimiento, 'id'>): Promise<Movimiento> => {
     const res = await fetchGAS("CREATE_MOVIMIENTO", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Movimiento;
+    if (cacheData) cacheData.movimientos.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
 
   registrarMortalidad: async (data: Omit<Mortalidad, 'id'>): Promise<Mortalidad> => {
     const res = await fetchGAS("CREATE_MORTALIDAD", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Mortalidad;
+    if (cacheData) cacheData.mortalidad.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
 
   registrarCrecimiento: async (data: Omit<Crecimiento, 'id'>): Promise<Crecimiento> => {
     const res = await fetchGAS("CREATE_CRECIMIENTO", data);
-    await viveroService.hydrate();
-    return res;
+    const newObj = { ...data, id: res.id } as Crecimiento;
+    if (cacheData) cacheData.crecimientos.push(newObj);
+    viveroService.hydrate();
+    return newObj;
+  },
+
+  crearManejo: async (data: Omit<Manejo, 'id'>): Promise<Manejo> => {
+    const res = await fetchGAS("CREATE_MANEJO", data);
+    const newObj = { ...data, id: res.id } as Manejo;
+    if (cacheData) cacheData.manejos.push(newObj);
+    viveroService.hydrate();
+    return newObj;
+  },
+
+  crearMantencion: async (data: Omit<Mantencion, 'id'>): Promise<Mantencion> => {
+    const res = await fetchGAS("CREATE_MANTENCION", data);
+    const newObj = { ...data, id: res.id } as Mantencion;
+    if (cacheData) cacheData.mantenciones.push(newObj);
+    viveroService.hydrate();
+    return newObj;
+  },
+
+  crearMeta: async (data: Omit<Meta, 'id'>): Promise<Meta> => {
+    const res = await fetchGAS("CREATE_META", data);
+    const newObj = { ...data, id: res.id } as Meta;
+    if (cacheData) cacheData.metas.push(newObj);
+    viveroService.hydrate();
+    return newObj;
   },
 
   getDashboardStats: async () => {
@@ -259,20 +416,30 @@ export const viveroService = {
     const viveros = cacheData.viveros || [];
     const mesones = cacheData.mesones || [];
     
-    // Calcular estadísticas reales en base a la data cachead
+    // Calcular estadísticas reales en base a la data cacheada
     let vivas = 0;
     let sembradas = 0;
     bandejas.forEach((b: Bandeja) => {
       vivas += Number(b.plantasActuales);
-      sembradas += Number(b.celdas);
+      sembradas += Number(b.cavidades);
     });
     
-    let muertas = sembradas - vivas;
-    let supervivencia = sembradas > 0 ? ((vivas / sembradas) * 100).toFixed(1) : 0;
-
     const lotes = cacheData.lotes || [];
     const mortalidadData = cacheData.mortalidad || [];
     const movimientos = cacheData.movimientos || [];
+
+    // Calcular mortalidad sumando el historial del módulo Mortalidad
+    let muertas = 0;
+    const causas: Record<string, number> = {};
+    mortalidadData.forEach((m: any) => {
+      const cant = Number(m.cantidad) || 0;
+      muertas += cant;
+      if (cant > 0) {
+        causas[m.tipoMuerte || 'Desconocida'] = (causas[m.tipoMuerte || 'Desconocida'] || 0) + cant;
+      }
+    });
+
+    let supervivencia = sembradas > 0 ? ((vivas / sembradas) * 100).toFixed(1) : 0;
 
     // Generar alertas dinámicas basadas en datos reales
     const alertas = [];
@@ -334,11 +501,10 @@ export const viveroService = {
         bandejasActivas: bandejas.length
       },
       mortalidad: {
-        causasPrincipales: [
-          { causa: 'General', cantidad: muertas },
-        ]
+        causasPrincipales: Object.keys(causas).map(k => ({ causa: k, cantidad: causas[k] })).sort((a,b) => b.cantidad - a.cantidad)
       },
-      alertas: alertas.slice(-3).reverse() // Tomar las 3 más recientes
+      alertas,
+      metas: cacheData.metas || []
     };
   }
 };

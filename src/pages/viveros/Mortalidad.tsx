@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Mortalidad, type Lote } from '../../lib/api/viveroService';
+import { viveroService, type Mortalidad, type Bandeja } from '../../lib/api/viveroService';
 
 export default function Mortalidad() {
   const [mortalidadList, setMortalidadList] = useState<Mortalidad[]>([]);
-  const [lotes, setLotes] = useState<Lote[]>([]);
+  const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Form state
-  const [idLote, setIdLote] = useState('');
+  const [idBandeja, setIdBandeja] = useState('');
   const [cantidad, setCantidad] = useState<number>(0);
   const [tipoMuerte, setTipoMuerte] = useState('Hongo');
   const [observacion, setObservacion] = useState('');
@@ -23,22 +23,22 @@ export default function Mortalidad() {
 
   const loadData = async () => {
     setLoading(true);
-    const [morData, lotesData] = await Promise.all([
+    const [morData, bandejasData] = await Promise.all([
       viveroService.getMortalidad(),
-      viveroService.getLotes()
+      viveroService.getBandejas()
     ]);
     setMortalidadList(morData);
-    setLotes(lotesData);
+    setBandejas(bandejasData);
     setLoading(false);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!idLote) return;
+    if (!idBandeja) return;
     setIsSubmitting(true);
     try {
       await viveroService.registrarMortalidad({
-        idLote,
+        idBandeja,
         fecha,
         cantidad: Number(cantidad),
         tipoMuerte,
@@ -46,7 +46,7 @@ export default function Mortalidad() {
       });
       toast.success('Baja registrada correctamente');
       setShowForm(false);
-      setIdLote('');
+      setIdBandeja('');
       setCantidad(0);
       setObservacion('');
       loadData();
@@ -91,16 +91,16 @@ export default function Mortalidad() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Lote Afectado</label>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Bandeja Afectada</label>
               <select 
                 required
-                value={idLote}
-                onChange={e => setIdLote(e.target.value)}
+                value={idBandeja}
+                onChange={e => setIdBandeja(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
               >
-                <option value="">Seleccione lote...</option>
-                {lotes.map(l => (
-                  <option key={l.id} value={l.id}>{l.id} (Siembra: {l.fechaSiembra})</option>
+                <option value="">Seleccione bandeja...</option>
+                {bandejas.map(b => (
+                  <option key={b.id} value={b.id}>{b.codigoBandeja || b.id} (Vivas: {b.plantasActuales})</option>
                 ))}
               </select>
             </div>
@@ -175,7 +175,7 @@ export default function Mortalidad() {
               <tr>
                 <th className="px-6 py-4">ID Registro</th>
                 <th className="px-6 py-4">Fecha</th>
-                <th className="px-6 py-4">Lote</th>
+                <th className="px-6 py-4">Bandeja</th>
                 <th className="px-6 py-4 text-right">Cantidad</th>
                 <th className="px-6 py-4">Causa</th>
                 <th className="px-6 py-4">Observaciones</th>
@@ -186,7 +186,7 @@ export default function Mortalidad() {
                 <tr key={mor.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-6 py-4 font-mono text-slate-500 text-xs">{mor.id}</td>
                   <td className="px-6 py-4 font-medium text-slate-900">{mor.fecha}</td>
-                  <td className="px-6 py-4 font-mono font-bold text-primary">{mor.idLote}</td>
+                  <td className="px-6 py-4 font-mono font-bold text-primary">{(mor as any).idBandeja || (mor as any).idLote}</td>
                   <td className="px-6 py-4 text-right font-bold text-red-500">{mor.cantidad} bajas</td>
                   <td className="px-6 py-4">
                     <span className="bg-red-50 text-red-600 px-2 py-1 rounded-md text-xs font-medium border border-red-100">
