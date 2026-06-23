@@ -122,8 +122,10 @@ async function fetchGAS(action: string, payload: any = {}) {
   }
 
   try {
-    const response = await fetch(GAS_URL, {
+    const urlWithCacheBuster = `${GAS_URL}?t=${Date.now()}`;
+    const response = await fetch(urlWithCacheBuster, {
       method: "POST",
+      cache: "no-store",
       body: JSON.stringify({ action, payload })
     });
     
