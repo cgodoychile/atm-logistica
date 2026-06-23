@@ -109,14 +109,19 @@ export default function Etiquetas() {
               className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="">Seleccione bandeja...</option>
-              {bandejas.map(b => {
-                const lote = lotes.find(l => l.id === b.idLote);
-                const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
-                const tz = (lote && especie) ? getTrazabilidad(b, lote, especie) : b.id;
-                return (
-                  <option key={b.id} value={b.id}>{tz}</option>
-                );
-              })}
+              {bandejas
+                .filter(b => {
+                  const lote = lotes.find(l => l.id === b.idLote);
+                  return lote && especies.find(e => e.id === lote.idEspecie);
+                })
+                .map(b => {
+                  const lote = lotes.find(l => l.id === b.idLote)!;
+                  const especie = especies.find(e => e.id === lote.idEspecie)!;
+                  const tz = getTrazabilidad(b, lote, especie);
+                  return (
+                    <option key={b.id} value={b.id}>{tz}</option>
+                  );
+                })}
             </select>
           </div>
 
