@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
-import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu, ScanLine } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
 import Dashboard from './pages/Dashboard';
@@ -41,6 +41,7 @@ function Layout({ children }: { children: React.ReactNode }) {
     { name: 'Movimientos', path: '/movimientos', icon: <ArrowRightLeft className="w-5 h-5" /> },
     { name: 'Mortalidad', path: '/mortalidad', icon: <AlertTriangle className="w-5 h-5" /> },
     { name: 'Producción', path: '/produccion', icon: <Factory className="w-5 h-5" /> },
+    { name: 'Trazabilidad (QR)', path: '/trazabilidad', icon: <ScanLine className="w-5 h-5" /> },
     { name: 'Etiquetas Zebra', path: '/etiquetas', icon: <Tags className="w-5 h-5" /> },
     { name: 'Informes', path: '/informes', icon: <FileText className="w-5 h-5" /> },
   ];
