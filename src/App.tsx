@@ -1,5 +1,5 @@
 /// <reference types="vite-plugin-pwa/client" />
-import { MemoryRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
@@ -251,7 +251,7 @@ function App() {
           },
         }}
       />
-      <Router initialEntries={[window.location.pathname + window.location.search]}>
+      <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/*" element={
