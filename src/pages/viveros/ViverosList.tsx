@@ -159,53 +159,66 @@ export default function ViverosList() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {viveros.map(vivero => (
-            <div key={vivero.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">{vivero.nombre}</h3>
-                  <p className="text-xs text-slate-500 font-mono mt-1">{vivero.id}</p>
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => openForm(vivero)} className="text-slate-400 hover:text-secondary" title="Editar">
-                    <Edit className="w-5 h-5" />
-                  </button>
-                  <button onClick={() => handleDelete(vivero.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
+            <div key={vivero.id} className="bg-surface border border-border rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+              {/* Premium faded background image */}
+              <div 
+                className="absolute -right-4 -bottom-4 w-40 h-40 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-500 pointer-events-none z-0"
+                style={{
+                  backgroundImage: `url('/invernadero-bg.png')`,
+                  backgroundSize: 'contain',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'bottom right'
+                }}
+              />
               
-              <div className="space-y-3 flex-1">
-                <div className="flex items-center gap-3 text-slate-600">
-                  <MapPin className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm">{vivero.ubicacion}</span>
+              <div className="relative z-10 p-6 flex flex-col h-full">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900">{vivero.nombre}</h3>
+                    <p className="text-xs text-slate-500 font-mono mt-1">{vivero.id}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => openForm(vivero)} className="text-slate-400 hover:text-secondary" title="Editar">
+                      <Edit className="w-5 h-5" />
+                    </button>
+                    <button onClick={() => handleDelete(vivero.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-slate-600">
-                  <User className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm">{vivero.responsable}</span>
+                
+                <div className="space-y-3 flex-1">
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <MapPin className="w-4 h-4 text-slate-400" />
+                    <span className="text-sm">{vivero.ubicacion}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <User className="w-4 h-4 text-slate-400" />
+                    <span className="text-sm">{vivero.responsable}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-slate-600">
+                    {vivero.activo ? (
+                      <><CheckCircle className="w-4 h-4 text-primary" /><span className="text-sm text-primary">Activo</span></>
+                    ) : (
+                      <><XCircle className="w-4 h-4 text-red-500" /><span className="text-sm text-red-500">Inactivo</span></>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-slate-600">
-                  {vivero.activo ? (
-                    <><CheckCircle className="w-4 h-4 text-primary" /><span className="text-sm text-primary">Activo</span></>
-                  ) : (
-                    <><XCircle className="w-4 h-4 text-red-500" /><span className="text-sm text-red-500">Inactivo</span></>
-                  )}
-                </div>
-              </div>
 
-              <div className="mt-6 pt-4 border-t border-border space-y-2">
-                <button 
-                  onClick={() => navigate(`/viveros/${vivero.id}`)}
-                  className="w-full flex justify-center items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-colors"
-                >
-                  Ficha Analítica <ArrowRight className="w-4 h-4" />
-                </button>
-                <button 
-                  onClick={() => handleVerMesones(vivero.id)}
-                  className="w-full flex justify-center items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-                >
-                  Gestionar Mesones
-                </button>
+                <div className="mt-6 pt-4 border-t border-border space-y-2">
+                  <button 
+                    onClick={() => navigate(`/viveros/${vivero.id}`)}
+                    className="w-full flex justify-center items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-colors"
+                  >
+                    Ficha Analítica <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button 
+                    onClick={() => handleVerMesones(vivero.id)}
+                    className="w-full flex justify-center items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                  >
+                    Gestionar Mesones
+                  </button>
+                </div>
               </div>
             </div>
           ))}

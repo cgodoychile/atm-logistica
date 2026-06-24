@@ -1,5 +1,5 @@
 /// <reference types="vite-plugin-pwa/client" />
-import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+import { MemoryRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
@@ -207,6 +207,11 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Limpiar la URL visualmente al cargar
+if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+  window.history.replaceState(null, '', '/');
+}
+
 function App() {
   const {
     needRefresh: [needRefresh],
@@ -251,7 +256,7 @@ function App() {
           },
         }}
       />
-      <Router>
+      <Router initialEntries={[window.location.pathname + window.location.search]}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/*" element={
