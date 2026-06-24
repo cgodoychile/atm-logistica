@@ -1,6 +1,10 @@
 import { HashRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
-import { LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft, AlertTriangle, Factory, Tags, FileText, Settings, LogOut, Menu, ScanLine } from 'lucide-react';
+import {
+  LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
+  AlertTriangle, Factory, Tags, FileText, Settings,
+  LogOut, Menu, ScanLine, Thermometer, Droplets, X
+} from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
 import Dashboard from './pages/Dashboard';
@@ -8,7 +12,7 @@ import ViverosList from './pages/viveros/ViverosList';
 import Lotes from './pages/viveros/Lotes';
 import Especies from './pages/viveros/Especies';
 import Movimientos from './pages/viveros/Movimientos';
-import Mortalidad from './pages/viveros/Mortalidad';
+import MortalidadPage from './pages/viveros/Mortalidad';
 import Produccion from './pages/viveros/Produccion';
 import Etiquetas from './pages/viveros/Etiquetas';
 import Informes from './pages/viveros/Informes';
@@ -17,6 +21,8 @@ import Mesones from './pages/viveros/Mesones';
 import Bandejas from './pages/viveros/Bandejas';
 import Scanner from './pages/viveros/Scanner';
 import ViveroDetails from './pages/viveros/ViveroDetails';
+import Clima from './pages/viveros/Clima';
+import Aplicaciones from './pages/viveros/Aplicaciones';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
@@ -24,7 +30,14 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const location = useLocation();
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="animate-pulse text-primary font-bold">Cargando ATM...</div></div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <span className="text-slate-500 font-medium text-sm">Cargando ATM...</span>
+        </div>
+      </div>
+    );
   }
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   return <>{children}</>;
@@ -35,121 +48,157 @@ function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, logout } = useAuth();
 
-  const links = [
-    { name: 'Dashboard KPI', path: '/', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { name: 'Viveros y Mesones', path: '/viveros', icon: <Trees className="w-5 h-5" /> },
-    { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-5 h-5" /> },
-    { name: 'Especies', path: '/especies', icon: <Leaf className="w-5 h-5" /> },
-    { name: 'Movimientos', path: '/movimientos', icon: <ArrowRightLeft className="w-5 h-5" /> },
-    { name: 'Mortalidad', path: '/mortalidad', icon: <AlertTriangle className="w-5 h-5" /> },
-    { name: 'Producción', path: '/produccion', icon: <Factory className="w-5 h-5" /> },
-    { name: 'Trazabilidad (QR)', path: '/trazabilidad', icon: <ScanLine className="w-5 h-5" /> },
-    { name: 'Etiquetas Zebra', path: '/etiquetas', icon: <Tags className="w-5 h-5" /> },
-    { name: 'Informes', path: '/informes', icon: <FileText className="w-5 h-5" /> },
+  const navGroups = [
+    {
+      label: 'Principal',
+      links: [
+        { name: 'Dashboard KPI', path: '/', icon: <LayoutDashboard className="w-4 h-4" /> },
+      ]
+    },
+    {
+      label: 'Infraestructura',
+      links: [
+        { name: 'Viveros', path: '/viveros', icon: <Trees className="w-4 h-4" /> },
+        { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-4 h-4" /> },
+        { name: 'Especies', path: '/especies', icon: <Leaf className="w-4 h-4" /> },
+      ]
+    },
+    {
+      label: 'Operaciones',
+      links: [
+        { name: 'Movimientos', path: '/movimientos', icon: <ArrowRightLeft className="w-4 h-4" /> },
+        { name: 'Mortalidad', path: '/mortalidad', icon: <AlertTriangle className="w-4 h-4" /> },
+        { name: 'Crecimiento', path: '/produccion', icon: <Factory className="w-4 h-4" /> },
+      ]
+    },
+    {
+      label: 'Invernadero',
+      links: [
+        { name: 'Clima / Ambiente', path: '/clima', icon: <Thermometer className="w-4 h-4" /> },
+        { name: 'Riego y Nutrición', path: '/aplicaciones', icon: <Droplets className="w-4 h-4" /> },
+      ]
+    },
+    {
+      label: 'Trazabilidad',
+      links: [
+        { name: 'Escáner QR', path: '/trazabilidad', icon: <ScanLine className="w-4 h-4" /> },
+        { name: 'Etiquetas Zebra', path: '/etiquetas', icon: <Tags className="w-4 h-4" /> },
+        { name: 'Informes', path: '/informes', icon: <FileText className="w-4 h-4" /> },
+      ]
+    }
   ];
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Sidebar Mobile Overlay */}
+      {/* Mobile Overlay */}
       {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-surface border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col print:hidden",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col print:hidden shadow-lg lg:shadow-none",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className="p-6 border-b border-border">
+        {/* Logo */}
+        <div className="p-5 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-white p-1 rounded-lg">
-              <img src="/logo.png" alt="ATM Logo" className="w-8 h-8 object-contain" />
+            <div className="bg-primary/10 p-1.5 rounded-lg border border-primary/20">
+              <img src="/logo.png" alt="ATM Logo" className="w-7 h-7 object-contain"
+                onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">ATM</h1>
-              <p className="text-[10px] uppercase text-primary font-black tracking-widest">Logística Forestal</p>
+              <h1 className="text-lg font-black text-slate-900 tracking-tight leading-none">ATM</h1>
+              <p className="text-[9px] uppercase text-primary font-black tracking-widest leading-none mt-0.5">Logística Forestal</p>
             </div>
           </div>
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2">
-          {links.map(link => {
-            const isActive = location.pathname === link.path;
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={() => setSidebarOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium",
-                  isActive 
-                    ? "bg-primary/10 text-primary border border-primary/30 shadow-[0_0_15px_rgba(150,190,31,0.15)]" 
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                )}
-              >
-                {link.icon}
-                {link.name}
-              </Link>
-            );
-          })}
+        {/* Nav */}
+        <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
+          {navGroups.map(group => (
+            <div key={group.label}>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 mb-1.5">{group.label}</p>
+              <div className="space-y-0.5">
+                {group.links.map(link => {
+                  const isActive = location.pathname === link.path;
+                  return (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      onClick={() => setSidebarOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
+                        isActive
+                          ? "bg-primary/10 text-primary border border-primary/20 shadow-sm font-bold"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      )}
+                    >
+                      <span className={isActive ? "text-primary" : "text-slate-400"}>{link.icon}</span>
+                      {link.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className="p-4 border-t border-border space-y-2">
+        {/* Footer */}
+        <div className="p-3 border-t border-border space-y-1">
           {user && (
-            <div className="px-4 py-2 mb-2 bg-slate-50 rounded-lg border border-slate-100">
-              <p className="text-xs text-slate-500 font-medium">Sesión actual:</p>
+            <div className="px-3 py-2 mb-1 bg-slate-50 rounded-xl border border-slate-100">
+              <p className="text-[10px] text-slate-400 font-medium">Sesión activa</p>
               <p className="text-sm font-bold text-slate-900 truncate">{user.nombre}</p>
-              <p className="text-xs font-bold text-primary">{user.rol}</p>
+              <span className="inline-block text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded-full mt-0.5">{user.rol}</span>
             </div>
           )}
-          <div className="pt-6 mt-6 border-t border-border">
-            <Link
-              to="/configuracion"
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group text-slate-500 hover:bg-slate-50 hover:text-slate-900",
-                location.pathname === '/configuracion' && "bg-primary/10 text-primary font-bold shadow-sm"
-              )}
-            >
-              <Settings className={cn(
-                "w-5 h-5 transition-transform group-hover:scale-110",
-                location.pathname === '/configuracion' ? "text-primary" : "text-slate-400 group-hover:text-slate-600"
-              )} />
-              Configuración
-            </Link>
-            <button 
-              onClick={() => logout()}
-              className="flex w-full items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium"
-            >
-              <LogOut className="w-5 h-5" /> Cerrar Sesión
-            </button>
-          </div>
+          <Link
+            to="/configuracion"
+            onClick={() => setSidebarOpen(false)}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium",
+              location.pathname === '/configuracion' && "bg-primary/10 text-primary font-bold"
+            )}
+          >
+            <Settings className="w-4 h-4" /> Configuración
+          </Link>
+          <button
+            onClick={() => logout()}
+            className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 font-medium text-sm"
+          >
+            <LogOut className="w-4 h-4" /> Cerrar Sesión
+          </button>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden print:overflow-visible">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-surface/80 backdrop-blur-md print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="bg-transparent p-1 rounded">
-              <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain" />
-            </div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">ATM</h1>
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-white/80 backdrop-blur-md print:hidden shadow-sm">
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <h1 className="text-base font-black text-slate-900">ATM Forestal</h1>
           </div>
-          <button 
+          <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 bg-slate-100 rounded-lg text-slate-900"
+            className="p-2 bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200 transition-colors"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 print:p-0 print:overflow-visible">
-          {children}
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 print:p-0 print:overflow-visible">
+          <div className="animate-fade-in">
+            {children}
+          </div>
         </main>
       </div>
     </div>
@@ -157,7 +206,6 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-  // Detector simple de nuevas versiones (para sugerir al usuario que recargue)
   useEffect(() => {
     const checkForUpdates = async () => {
       try {
@@ -168,55 +216,34 @@ function App() {
         if (match && currentScripts.length > 0) {
           const newScript = match[0];
           const currentScript = currentScripts[0];
-          // Si el hash del archivo index-*.js cambió, hay una nueva versión
           if (!currentScript.includes(newScript)) {
-            toast('¡Nueva versión de ATM disponible! Actualizando...', { 
-              icon: '🔄', 
-              duration: 4000,
-              style: { background: '#22c55e', color: 'white', fontWeight: 'bold' } 
+            toast('¡Nueva versión disponible! Actualizando...', {
+              icon: '🔄', duration: 4000,
+              style: { background: '#22c55e', color: 'white', fontWeight: 'bold' }
             });
             setTimeout(() => window.location.reload(), 4000);
           }
         }
-      } catch (e) {
-        // Ignorar si hay error de red
-      }
+      } catch { /* ignorar errores de red */ }
     };
-
-    // Revisar cada 2 minutos
-    const interval = setInterval(checkForUpdates, 1000 * 120);
+    const interval = setInterval(checkForUpdates, 120_000);
     return () => clearInterval(interval);
   }, []);
 
   return (
     <AuthProvider>
-      <Toaster 
+      <Toaster
         position="top-right"
         toastOptions={{
           duration: 4000,
+          style: { fontFamily: 'Inter, sans-serif', fontSize: '14px', fontWeight: '600', borderRadius: '12px' },
           success: {
-            style: {
-              background: '#ecfccb', // bg-lime-100
-              color: '#3f6212', // text-lime-900
-              border: '1px solid #a3e635',
-              fontWeight: 'bold',
-            },
-            iconTheme: {
-              primary: '#65a30d',
-              secondary: '#fff',
-            },
+            style: { background: '#ecfccb', color: '#3f6212', border: '1px solid #a3e635' },
+            iconTheme: { primary: '#65a30d', secondary: '#fff' },
           },
           error: {
-            style: {
-              background: '#fee2e2', // bg-red-100
-              color: '#991b1b', // text-red-900
-              border: '1px solid #f87171',
-              fontWeight: 'bold',
-            },
-            iconTheme: {
-              primary: '#dc2626',
-              secondary: '#fff',
-            },
+            style: { background: '#fee2e2', color: '#991b1b', border: '1px solid #f87171' },
+            iconTheme: { primary: '#dc2626', secondary: '#fff' },
           },
         }}
       />
@@ -229,19 +256,21 @@ function App() {
                 <Routes>
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/viveros" element={<ViverosList />} />
+                  <Route path="/viveros/:id" element={<ViveroDetails />} />
                   <Route path="/lotes" element={<Lotes />} />
                   <Route path="/especies" element={<Especies />} />
                   <Route path="/movimientos" element={<Movimientos />} />
-                  <Route path="/mortalidad" element={<Mortalidad />} />
+                  <Route path="/mortalidad" element={<MortalidadPage />} />
                   <Route path="/produccion" element={<Produccion />} />
                   <Route path="/etiquetas" element={<Etiquetas />} />
                   <Route path="/informes" element={<Informes />} />
                   <Route path="/configuracion" element={<Configuracion />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
                   <Route path="/mesones" element={<Mesones />} />
                   <Route path="/bandejas" element={<Bandejas />} />
                   <Route path="/trazabilidad" element={<Scanner />} />
-                  <Route path="/viveros/:id" element={<ViveroDetails />} />
+                  <Route path="/clima" element={<Clima />} />
+                  <Route path="/aplicaciones" element={<Aplicaciones />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Layout>
             </ProtectedRoute>
