@@ -16,6 +16,8 @@ export default function ViveroDetails() {
   const [bandejas, setBandejas] = useState<Bandeja[]>([]);
   const [mortalidad, setMortalidad] = useState<Mortalidad[]>([]);
   const [manejos, setManejos] = useState<Manejo[]>([]);
+  const [lotes, setLotes] = useState<any[]>([]);
+  const [especies, setEspecies] = useState<any[]>([]);
 
   // Modal Manejos
   const [showManejoModal, setShowManejoModal] = useState(false);
@@ -29,12 +31,14 @@ export default function ViveroDetails() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [vivData, mesData, banData, mortData, manData] = await Promise.all([
+      const [vivData, mesData, banData, mortData, manData, lotesData, especiesData] = await Promise.all([
         viveroService.getViveros(),
         viveroService.getMesones(id),
         viveroService.getBandejas(),
         viveroService.getMortalidad(),
-        viveroService.getManejos()
+        viveroService.getManejos(),
+        viveroService.getLotes(),
+        viveroService.getEspecies()
       ]);
 
       const foundVivero = vivData.find(v => v.id === id);
@@ -59,6 +63,8 @@ export default function ViveroDetails() {
         (m.tipoLugar === 'MESON' && mesonesIds.includes(m.idLugar))
       );
       setManejos(manejosRelacionados);
+      setLotes(lotesData);
+      setEspecies(especiesData);
 
     } catch (e: any) {
       toast.error('Error al cargar datos: ' + e.message);
@@ -105,6 +111,15 @@ export default function ViveroDetails() {
   const totalPlantasActuales = bandejas.reduce((acc, b) => acc + Number(b.plantasActuales), 0);
   const totalSembradas = totalPlantasActuales + totalMuertes; // Aproximación
   const mortalidadPorcentaje = totalSembradas > 0 ? ((totalMuertes / totalSembradas) * 100).toFixed(1) : "0";
+
+  // Inventario por Variedad/Especie
+  const inventarioVariedades: Record<string, number> = {};
+  bandejas.forEach(b => {
+    const lote = lotes.find(l => l.id === b.idLote);
+    const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+    const nombreEspecie = especie ? especie.nombre : 'Desconocida';
+    inventarioVariedades[nombreEspecie] = (inventarioVariedades[nombreEspecie] || 0) + Number(b.plantasActuales || 0);
+  });
 
   // Iconos por manejo
   const getManejoIcon = (tipo: string) => {
@@ -159,6 +174,27 @@ export default function ViveroDetails() {
               <p className="text-sm text-slate-500 mt-2 font-medium">
                 {new Intl.NumberFormat('es-CL').format(totalMuertes)} plantas muertas en total
               </p>
+            </div>
+          </div>
+
+          {/* Inventario por Especies */}
+          <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-border bg-slate-50">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Leaf className="w-5 h-5 text-emerald-500" /> Variedades en Bandejas
+              </h3>
+            </div>
+            <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+              {Object.entries(inventarioVariedades).map(([nombre, cantidad]) => (
+                <div key={nombre} className="bg-white border border-slate-100 p-4 rounded-xl shadow-sm">
+                  <p className="text-xs font-bold text-slate-500 mb-1">{nombre}</p>
+                  <p className="text-2xl font-black text-slate-900">{new Intl.NumberFormat('es-CL').format(cantidad)}</p>
+                  <p className="text-[10px] text-slate-400 font-medium">plantas vivas</p>
+                </div>
+              ))}
+              {Object.keys(inventarioVariedades).length === 0 && (
+                <div className="col-span-full py-4 text-center text-slate-500 italic">No hay inventario registrado.</div>
+              )}
             </div>
           </div>
 

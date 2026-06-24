@@ -229,13 +229,28 @@ function App() {
 
   useEffect(() => {
     if (needRefresh) {
-      toast('¡Nueva versión disponible! Actualizando...', {
-        icon: '🔄', duration: 4000,
-        style: { background: '#22c55e', color: 'white', fontWeight: 'bold' }
-      });
-      setTimeout(() => {
-        updateServiceWorker(true);
-      }, 4000);
+      toast(
+        (t) => (
+          <div className="flex flex-col gap-2">
+            <span className="font-bold">¡Nueva versión disponible!</span>
+            <span className="text-sm">Se requiere actualizar para aplicar los cambios y correcciones.</span>
+            <button 
+              onClick={() => {
+                toast.dismiss(t.id);
+                updateServiceWorker(true);
+              }}
+              className="mt-2 bg-white text-green-600 px-4 py-2 rounded-lg font-bold hover:bg-green-50 transition-colors self-end text-sm shadow-sm"
+            >
+              Actualizar Ahora
+            </button>
+          </div>
+        ),
+        {
+          duration: Infinity,
+          style: { background: '#22c55e', color: 'white' },
+          icon: '🔄'
+        }
+      );
     }
   }, [needRefresh, updateServiceWorker]);
 
