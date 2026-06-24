@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Boxes, Leaf, Calendar, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Lote, type Especie } from '../../lib/api/viveroService';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function Lotes() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function Lotes() {
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { user } = useAuth();
   
   // Form state
   const [numeroLote, setNumeroLote] = useState('');
@@ -129,13 +131,20 @@ export default function Lotes() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de Lotes</h1>
           <p className="text-slate-500 mt-1">Control de siembra y parámetros para trazabilidad.</p>
         </div>
+      </header>
+
+      {user?.puedeEditar && (
         <button 
           onClick={() => openForm()}
-          className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
+          className="fixed bottom-8 right-8 bg-primary text-white p-4 rounded-full shadow-xl hover:shadow-2xl hover:bg-primary/90 hover:-translate-y-1 transition-all z-50 flex items-center justify-center group"
+          title="Nuevo Lote"
         >
-          <Plus className="w-5 h-5" /> Nuevo Lote
+          <Plus className="w-6 h-6" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 group-hover:mr-1 transition-all duration-300 font-bold">
+            Nuevo Lote
+          </span>
         </button>
-      </header>
+      )}
 
       {showForm && (
         <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
@@ -312,12 +321,16 @@ export default function Lotes() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2">
-                          <button onClick={() => openForm(lote)} className="text-slate-400 hover:text-secondary" title="Editar">
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => handleDelete(lote.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {user?.puedeEditar && (
+                            <button onClick={() => openForm(lote)} className="text-slate-400 hover:text-secondary" title="Editar">
+                              <Edit className="w-4 h-4" />
+                            </button>
+                          )}
+                          {user?.puedeEliminar && (
+                            <button onClick={() => handleDelete(lote.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

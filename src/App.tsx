@@ -4,7 +4,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
   AlertTriangle, Factory, Tags, FileText, Settings,
-  LogOut, Menu, ScanLine, Thermometer, Droplets, X
+  LogOut, Menu, ScanLine, Thermometer, Droplets, X, Users
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
@@ -24,6 +24,7 @@ import Scanner from './pages/viveros/Scanner';
 import ViveroDetails from './pages/viveros/ViveroDetails';
 import Clima from './pages/viveros/Clima';
 import Aplicaciones from './pages/viveros/Aplicaciones';
+import Usuarios from './pages/viveros/Usuarios';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -42,6 +43,19 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+
+  // Control de acceso a módulos
+  if (user.modulosAcceso && user.modulosAcceso !== '*' && location.pathname !== '/' && location.pathname !== '/configuracion') {
+    const permitidos = user.modulosAcceso.split(',').map(m => m.trim());
+    // Permitir subrutas como /viveros/VIV001 si tiene /viveros
+    const tieneAcceso = permitidos.some(p => location.pathname === p || location.pathname.startsWith(`${p}/`));
+    
+    if (!tieneAcceso) {
+      toast.error('No tienes permisos para acceder a este módulo.', { id: 'acceso-denegado' });
+      return <Navigate to="/" replace />;
+    }
+  }
+
   return <>{children}</>;
 }
 
@@ -87,7 +101,13 @@ function Layout({ children }: { children: React.ReactNode }) {
         { name: 'Etiquetas Zebra', path: '/etiquetas', icon: <Tags className="w-4 h-4" /> },
         { name: 'Informes', path: '/informes', icon: <FileText className="w-4 h-4" /> },
       ]
-    }
+    },
+    ...(user?.rol?.toLowerCase().includes('admin') ? [{
+      label: 'Administración',
+      links: [
+        { name: 'Usuarios y Permisos', path: '/usuarios', icon: <Users className="w-4 h-4" /> },
+      ]
+    }] : [])
   ];
 
   return (
@@ -154,13 +174,6 @@ function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Footer */}
         <div className="p-3 border-t border-border space-y-1">
-          {user && (
-            <div className="px-3 py-2 mb-1 bg-slate-50 rounded-xl border border-slate-100">
-              <p className="text-[10px] text-slate-400 font-medium">Sesión activa</p>
-              <p className="text-sm font-bold text-slate-900 truncate">{user.nombre}</p>
-              <span className="inline-block text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded-full mt-0.5">{user.rol}</span>
-            </div>
-          )}
           <Link
             to="/configuracion"
             onClick={() => setSidebarOpen(false)}
@@ -181,24 +194,42 @@ function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden print:overflow-visible">
-        {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-white/80 backdrop-blur-md print:hidden shadow-sm">
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain"
-              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-            <h1 className="text-base font-black text-slate-900">ATM Forestal</h1>
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-slate-50/50 print:overflow-visible relative">
+        {/* Desktop & Mobile Header (Top Bar) */}
+        <header className="flex items-center justify-between px-4 lg:px-8 py-4 border-b border-border bg-white/80 backdrop-blur-md print:hidden sticky top-0 z-30 shadow-sm">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200 transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="lg:hidden flex items-center gap-2">
+              <img src="/logo.png" alt="ATM Logo" className="w-6 h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              <h1 className="text-base font-black text-slate-900 hidden sm:block">ATM Forestal</h1>
+            </div>
           </div>
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="p-2 bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200 transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center gap-4">
+            {user && (
+              <div className="flex items-center gap-3 pr-2 lg:border-r lg:border-slate-200 lg:pr-6">
+                <div className="text-right hidden sm:block">
+                  <p className="text-sm font-bold text-slate-900 leading-tight">{user.nombre}</p>
+                  <p className="text-[10px] font-black tracking-widest uppercase text-primary">{user.rol}</p>
+                </div>
+                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-black shadow-inner border border-primary/20">
+                  {user.nombre.charAt(0).toUpperCase()}
+                </div>
+              </div>
+            )}
+            <Link to="/configuracion" className="p-2 text-slate-400 hover:text-primary transition-colors hidden sm:block">
+              <Settings className="w-5 h-5" />
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 print:p-0 print:overflow-visible">
-          <div className="animate-fade-in">
+          <div className="animate-fade-in pb-20">
             {children}
           </div>
         </main>
@@ -294,6 +325,7 @@ function App() {
                   <Route path="/trazabilidad" element={<Scanner />} />
                   <Route path="/clima" element={<Clima />} />
                   <Route path="/aplicaciones" element={<Aplicaciones />} />
+                  <Route path="/usuarios" element={<Usuarios />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Layout>

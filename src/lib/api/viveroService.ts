@@ -12,6 +12,9 @@ export interface Usuario {
   pin: string;
   rol: string;
   activo: boolean;
+  modulosAcceso?: string;
+  puedeEditar?: boolean;
+  puedeEliminar?: boolean;
 }
 
 export interface Vivero {
@@ -196,6 +199,7 @@ export const viveroService = {
           return { ...item, id: item[realKey] || item.id, idEspecie: idEspecieAlias };
         }).filter(item => item.id && item.id !== '');
       };
+      cacheData.usuarios     = normalize(cacheData.usuarios     || [], 'idusuario');
       cacheData.viveros      = normalize(cacheData.viveros      || [], 'idvivero');
       cacheData.mesones      = normalize(cacheData.mesones      || [], 'idmeson');
       cacheData.especies     = normalize(cacheData.especies     || [], 'idespecie');
@@ -226,6 +230,10 @@ export const viveroService = {
   invalidateCache: () => { cacheData = null; },
 
   // ---- GETTERS ----
+  getUsuarios: async (): Promise<Usuario[]> => {
+    await viveroService._ensureCache();
+    return cacheData.usuarios || [];
+  },
   getViveros: async (): Promise<Vivero[]> => {
     await viveroService._ensureCache();
     return cacheData.viveros || [];
@@ -305,10 +313,25 @@ export const viveroService = {
   // ---- VIVEROS CRUD ----
   crearVivero: async (data: Omit<Vivero, 'id'>): Promise<Vivero> => {
     const res = await fetchGAS('CREATE_VIVERO', data);
-    const obj = { ...data, id: res.id } as Vivero;
-    if (cacheData) cacheData.viveros.push(obj);
-    viveroService.hydrate();
-    return obj;
+    viveroService.invalidateCache();
+    return res;
+  },
+
+  // ---- USUARIOS CRUD ----
+  crearUsuario: async (data: Omit<Usuario, 'id'>): Promise<Usuario> => {
+    const res = await fetchGAS('CREATE_USUARIO', data);
+    viveroService.invalidateCache();
+    return res;
+  },
+  actualizarUsuario: async (id: string, data: Partial<Usuario>): Promise<Usuario> => {
+    const res = await fetchGAS('UPDATE_USUARIO', { id, ...data });
+    viveroService.invalidateCache();
+    return res;
+  },
+  eliminarUsuario: async (id: string): Promise<{success: boolean}> => {
+    const res = await fetchGAS('DELETE_USUARIO', { id });
+    viveroService.invalidateCache();
+    return res;
   },
   actualizarVivero: async (id: string, data: Partial<Vivero>): Promise<Vivero> => {
     await fetchGAS('UPDATE_VIVERO', { id, ...data });

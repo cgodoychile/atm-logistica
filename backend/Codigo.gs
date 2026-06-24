@@ -12,7 +12,7 @@
  */
 
 const DATABASE_SCHEMA = {
-  "USUARIOS": ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO"],
+  "USUARIOS": ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO", "MODULOS_ACCESO", "PUEDE_EDITAR", "PUEDE_ELIMINAR"],
   "VIVEROS": ["ID_VIVERO", "NOMBRE", "UBICACION", "RESPONSABLE", "ACTIVO"],
   "MESONES": ["ID_MESON", "ID_VIVERO", "NOMBRE", "CODIGO_UNICO", "CAPACIDAD_BANDEJAS"],
   "ESPECIES": ["ID_ESPECIE", "NOMBRE", "SIGLA", "ACTIVA"],
@@ -39,8 +39,10 @@ function setupDatabase() {
   
   const userSheet = ss.getSheetByName("USUARIOS");
   if (userSheet.getLastRow() === 1) {
-    userSheet.appendRow(["USR001", "Administrador", "1234", "Admin", true]);
-    userSheet.appendRow(["USR002", "Operario Terreno", "9999", "Operario", true]);
+    // Admin full access
+    userSheet.appendRow(["USR001", "Administrador", "1234", "Administrador", true, "*", true, true]);
+    // Standard User limited access
+    userSheet.appendRow(["USR002", "Operario Terreno", "9999", "Operario", true, "/viveros,/lotes,/movimientos", false, false]);
   }
 }
 
@@ -84,6 +86,7 @@ function doPost(e) {
       case "FACTORY_RESET": responseData = factoryReset(); break;
       
       // CREATE
+      case "CREATE_USUARIO": responseData = createRecord("USUARIOS", payload); break;
       case "CREATE_VIVERO": responseData = createRecord("VIVEROS", payload); break;
       case "CREATE_MESON": responseData = createRecord("MESONES", payload); break;
       case "CREATE_ESPECIE": responseData = createRecord("ESPECIES", payload); break;
@@ -96,6 +99,7 @@ function doPost(e) {
       case "CREATE_CRECIMIENTO": responseData = createRecord("CRECIMIENTO", payload); break;
 
       // UPDATE
+      case "UPDATE_USUARIO": responseData = updateRecord("USUARIOS", payload.id, payload); break;
       case "UPDATE_VIVERO": responseData = updateRecord("VIVEROS", payload.id, payload); break;
       case "UPDATE_MESON": responseData = updateRecord("MESONES", payload.id, payload); break;
       case "UPDATE_ESPECIE": responseData = updateRecord("ESPECIES", payload.id, payload); break;
@@ -103,6 +107,7 @@ function doPost(e) {
       case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
       
       // DELETE
+      case "DELETE_USUARIO": responseData = deleteRecord("USUARIOS", payload.id); break;
       case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id); break;
       case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id); break;
       case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id); break;
@@ -149,7 +154,14 @@ function handleLogin(payload) {
   const data = getRawData("USUARIOS");
   for (let i = 1; i < data.length; i++) {
     if (data[i][2].toString() === pin.toString() && data[i][4] === true) {
-      return { id: data[i][0], nombre: data[i][1], rol: data[i][3] };
+      return { 
+        id: data[i][0], 
+        nombre: data[i][1], 
+        rol: data[i][3],
+        modulosAcceso: data[i][5] || "",
+        puedeEditar: data[i][6] === true || data[i][6] === "TRUE" || data[i][6] === "true",
+        puedeEliminar: data[i][7] === true || data[i][7] === "TRUE" || data[i][7] === "true"
+      };
     }
   }
   throw new Error("PIN incorrecto o usuario inactivo.");
@@ -157,7 +169,7 @@ function handleLogin(payload) {
 
 function getAllData() {
   return {
-    usuarios: getRecords("USUARIOS", ["id", "nombre", "pin", "rol", "activo"]),
+    usuarios: getRecords("USUARIOS", ["id", "nombre", "pin", "rol", "activo", "modulosAcceso", "puedeEditar", "puedeEliminar"]),
     viveros: getRecords("VIVEROS", ["id", "nombre", "ubicacion", "responsable", "activo"]),
     mesones: getRecords("MESONES", ["id", "idVivero", "nombre", "codigoUnico", "capacidadBandejas"]),
     especies: getRecords("ESPECIES", ["id", "nombre", "sigla", "activa"]),

@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Plus, CheckSquare, Edit, Trash2, ArrowRight, ArrowLeft, Boxes } from 'lucide-react';
+import { Plus, CheckSquare, Edit, Trash2, ArrowRight, Boxes } from 'lucide-react';
 import { viveroService, type Meson, type Vivero } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 export default function Mesones() {
   const [searchParams] = useSearchParams();
   const idViveroParam = searchParams.get('vivero');
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [mesones, setMesones] = useState<Meson[]>([]);
   const [viveros, setViveros] = useState<Vivero[]>([]);
@@ -105,29 +107,31 @@ export default function Mesones() {
     navigate(`/bandejas?meson=${idMeson}`);
   };
 
-  const viveroActual = idViveroParam ? viveros.find(v => v.id === idViveroParam) : null;
-
   return (
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <button onClick={() => navigate('/viveros')} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1 text-sm font-medium">
-              <ArrowLeft className="w-4 h-4" /> Volver a Viveros
-            </button>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            {viveroActual ? `Mesones de ${viveroActual.nombre}` : 'Todos los Mesones'}
-          </h1>
-          <p className="text-slate-500 mt-1">Gestión de la infraestructura y capacidad de bandejas.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de Mesones</h1>
+          <p className="text-slate-500 mt-1">
+            {idViveroParam 
+              ? `Mesones del vivero seleccionado` 
+              : `Control de estructuras físicas por invernadero.`}
+          </p>
         </div>
+      </header>
+
+      {user?.puedeEditar && (
         <button 
           onClick={() => openForm()}
-          className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
+          className="fixed bottom-8 right-8 bg-primary text-white p-4 rounded-full shadow-xl hover:shadow-2xl hover:bg-primary/90 hover:-translate-y-1 transition-all z-50 flex items-center justify-center group"
+          title="Nuevo Mesón"
         >
-          <Plus className="w-5 h-5" /> Nuevo Mesón
+          <Plus className="w-6 h-6" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 group-hover:mr-1 transition-all duration-300 font-bold">
+            Nuevo Mesón
+          </span>
         </button>
-      </header>
+      )}
 
       {showForm && (
         <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
@@ -232,12 +236,16 @@ export default function Mesones() {
                     <p className="text-[10px] text-slate-400 font-mono mt-1 px-1">ID: {meson.id}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => openForm(meson)} className="text-slate-400 hover:text-secondary" title="Editar">
-                      <Edit className="w-5 h-5" />
-                    </button>
-                    <button onClick={() => handleDelete(meson.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                    {user?.puedeEditar && (
+                      <button onClick={() => openForm(meson)} className="text-slate-400 hover:text-secondary" title="Editar">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                    )}
+                    {user?.puedeEliminar && (
+                      <button onClick={() => handleDelete(meson.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, MapPin, User, CheckCircle, XCircle, Edit, Trash2, ArrowRight } from 'lucide-react';
 import { viveroService, type Vivero } from '../../lib/api/viveroService';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 export default function ViverosList() {
@@ -11,6 +12,7 @@ export default function ViverosList() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
   
   // Form state
   const [nombre, setNombre] = useState('');
@@ -87,13 +89,20 @@ export default function ViverosList() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Invernaderos y Mesones</h1>
           <p className="text-slate-500 mt-1">Gestión de invernaderos, su capacidad y distribución.</p>
         </div>
-        <button 
-          onClick={() => openForm()}
-          className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
-        >
-          <Plus className="w-5 h-5" /> Nuevo Invernadero
-        </button>
       </header>
+
+      {user?.puedeEditar && (
+        <button
+          onClick={() => { openForm(); }}
+          className="fixed bottom-8 right-8 bg-primary text-white p-4 rounded-full shadow-xl hover:shadow-2xl hover:bg-primary/90 hover:-translate-y-1 transition-all z-50 flex items-center justify-center group"
+          title="Nuevo Invernadero"
+        >
+          <Plus className="w-6 h-6" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 group-hover:mr-1 transition-all duration-300 font-bold">
+            Nuevo Invernadero
+          </span>
+        </button>
+      )}
 
       {showForm && (
         <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
@@ -178,12 +187,16 @@ export default function ViverosList() {
                     <p className="text-xs text-slate-500 font-mono mt-1">{vivero.id}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => openForm(vivero)} className="text-slate-400 hover:text-secondary" title="Editar">
-                      <Edit className="w-5 h-5" />
-                    </button>
-                    <button onClick={() => handleDelete(vivero.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                    {user?.puedeEditar && (
+                      <button onClick={() => openForm(vivero)} className="text-slate-400 hover:text-secondary" title="Editar">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                    )}
+                    {user?.puedeEliminar && (
+                      <button onClick={() => handleDelete(vivero.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 
