@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+/// <reference types="vite-plugin-pwa/client" />
+import { MemoryRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
@@ -211,7 +212,7 @@ function App() {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegistered(r) {
+    onRegistered(r: ServiceWorkerRegistration | undefined) {
       // Opcional: chequear actualizaciones periódicamente si se desea
       if (r) {
         setInterval(() => {
@@ -250,7 +251,7 @@ function App() {
           },
         }}
       />
-      <Router>
+      <Router initialEntries={[window.location.pathname + window.location.search]}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/*" element={
