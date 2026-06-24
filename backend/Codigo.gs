@@ -219,7 +219,7 @@ function logAction(usuario, accion, modulo, detalle) {
 
 function getRawData(sheetName) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-  if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
+  if (!sheet) return [];
   return sheet.getDataRange().getValues();
 }
 
