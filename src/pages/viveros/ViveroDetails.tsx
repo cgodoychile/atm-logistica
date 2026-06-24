@@ -221,35 +221,47 @@ export default function ViveroDetails() {
                 });
                 
                 return (
-                  <div key={meson.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between hover:bg-slate-50 transition-colors gap-4">
-                    <div className="flex items-start md:items-center gap-4">
-                      <div className="bg-slate-100 w-10 h-10 rounded-xl flex items-center justify-center font-bold text-slate-600 shrink-0">
-                        {meson.codigoUnico}
+                  <div key={meson.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between hover:bg-slate-50 transition-colors gap-4 border-b border-border/50 last:border-0">
+                    <div className="flex items-start gap-4">
+                      <div className="bg-white border border-slate-200 w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 shadow-sm">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Mód</span>
+                        <span className="font-black text-slate-700 leading-tight">{meson.codigoUnico}</span>
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900">{meson.nombre}</p>
-                        <p className="text-xs text-slate-500 font-medium">{bandejasMeson} / {meson.capacidadBandejas} bandejas</p>
+                        <p className="font-bold text-slate-900 text-lg leading-tight">{meson.nombre}</p>
                         
-                        {lotesInfo.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
+                        {lotesInfo.length > 0 ? (
+                          <div className="flex flex-wrap gap-2 mt-2">
                             {lotesInfo.map((info, idx) => (
-                              <span key={idx} className="text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200 font-medium shadow-sm">
-                                Lote {info.numeroLote} • {info.especie}
-                              </span>
+                              <div key={idx} className="flex items-center bg-emerald-50 border border-emerald-100 rounded-md overflow-hidden shadow-sm">
+                                <div className="bg-emerald-100/50 px-2 py-1 flex items-center justify-center">
+                                  <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+                                </div>
+                                <span className="text-xs font-bold text-emerald-800 px-2">Lote {info.numeroLote}</span>
+                                <div className="w-px h-4 bg-emerald-200/50"></div>
+                                <span className="text-xs font-medium text-emerald-600 px-2">{info.especie}</span>
+                              </div>
                             ))}
                           </div>
+                        ) : (
+                          <p className="text-xs text-slate-400 mt-1 font-medium italic">Sin lotes asignados</p>
                         )}
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div 
-                          className={`h-full rounded-full ${Number(ocMeson) > 90 ? 'bg-red-500' : 'bg-primary'}`} 
-                          style={{ width: `${Math.min(100, Number(ocMeson))}%` }}
-                        />
+                    <div className="flex flex-col items-end gap-1.5 shrink-0 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+                      <div className="text-xs font-bold text-slate-500">
+                        <span className="text-slate-900 text-sm">{bandejasMeson}</span> / {meson.capacidadBandejas} <span className="font-medium text-slate-400">bandejas</span>
                       </div>
-                      <span className="text-sm font-bold text-slate-700 w-10 text-right">{ocMeson}%</span>
+                      <div className="flex items-center gap-3">
+                        <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden shadow-inner">
+                          <div 
+                            className={`h-full rounded-full transition-all duration-500 ${Number(ocMeson) > 90 ? 'bg-red-500' : 'bg-primary'}`} 
+                            style={{ width: `${Math.min(100, Number(ocMeson))}%` }}
+                          />
+                        </div>
+                        <span className="text-sm font-black text-slate-700 w-9 text-right">{ocMeson}%</span>
+                      </div>
                     </div>
                   </div>
                 );

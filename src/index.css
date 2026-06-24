@@ -21,6 +21,13 @@
     -moz-osx-font-smoothing: grayscale;
     background-image: radial-gradient(circle at 50% 0%, rgba(150, 190, 31, 0.07) 0%, rgba(248, 250, 252, 1) 70%);
     min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  #root {
+    height: 100%;
+    overflow: hidden;
   }
 
   * {
