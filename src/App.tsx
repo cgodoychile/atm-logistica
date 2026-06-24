@@ -52,7 +52,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     const tieneAcceso = permitidos.some(p => location.pathname === p || location.pathname.startsWith(`${p}/`));
     
     if (!tieneAcceso) {
-      toast.error('No tienes permisos para acceder a este módulo.', { id: 'acceso-denegado' });
+      setTimeout(() => {
+        toast.error('No tienes permisos para acceder a este módulo.', { id: 'acceso-denegado' });
+      }, 0);
       return <Navigate to="/" replace />;
     }
   }
