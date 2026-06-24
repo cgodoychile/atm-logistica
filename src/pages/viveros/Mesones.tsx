@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, CheckSquare, Edit, Trash2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Plus, CheckSquare, Edit, Trash2, ArrowRight, ArrowLeft, Boxes } from 'lucide-react';
 import { viveroService, type Meson, type Vivero } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -11,6 +11,9 @@ export default function Mesones() {
 
   const [mesones, setMesones] = useState<Meson[]>([]);
   const [viveros, setViveros] = useState<Vivero[]>([]);
+  const [bandejas, setBandejas] = useState<any[]>([]);
+  const [lotes, setLotes] = useState<any[]>([]);
+  const [especies, setEspecies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -28,12 +31,18 @@ export default function Mesones() {
 
   const loadData = async () => {
     setLoading(true);
-    const [mesonesData, viverosData] = await Promise.all([
+    const [mesonesData, viverosData, bandejasData, lotesData, especiesData] = await Promise.all([
       viveroService.getMesones(idViveroParam || undefined),
-      viveroService.getViveros()
+      viveroService.getViveros(),
+      viveroService.getBandejas(),
+      viveroService.getLotes(),
+      viveroService.getEspecies()
     ]);
     setMesones(mesonesData);
     setViveros(viverosData);
+    setBandejas(bandejasData);
+    setLotes(lotesData);
+    setEspecies(especiesData);
     if (idViveroParam && !idVivero) {
       setIdVivero(idViveroParam);
     }
@@ -200,39 +209,73 @@ export default function Mesones() {
         <div className="text-slate-900 animate-pulse">Cargando mesones...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mesones.map(meson => (
-            <div key={meson.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    <span className="bg-slate-100 px-2 py-0.5 rounded text-sm font-mono mr-2 text-slate-500 border border-slate-200">{meson.codigoUnico || 'S/C'}</span>
-                    {meson.nombre}
-                  </h3>
-                  <p className="text-xs text-slate-500 font-mono mt-1">{meson.id}</p>
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => openForm(meson)} className="text-slate-400 hover:text-secondary" title="Editar">
-                    <Edit className="w-5 h-5" />
-                  </button>
-                  <button onClick={() => handleDelete(meson.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-              
-              <div className="space-y-3 flex-1">
-                <div className="flex items-center gap-3 text-slate-600">
-                  <CheckSquare className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm">Capacidad: <strong>{meson.capacidadBandejas}</strong> bandejas</span>
-                </div>
-                {!idViveroParam && (
-                  <div className="flex items-center gap-3 text-slate-600">
-                    <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600 font-medium">
-                      {viveros.find(v => v.id === meson.idVivero)?.nombre || 'Vivero Desconocido'}
-                    </span>
+          {mesones.map(meson => {
+            const bandejasDelMeson = bandejas.filter(b => String(b.idMeson) === String(meson.id));
+            const lotesUnicos = Array.from(new Set(bandejasDelMeson.map(b => b.idLote))).filter(Boolean);
+            const lotesInfo = lotesUnicos.map(idLote => {
+              const lote = lotes.find(l => String(l.id) === String(idLote));
+              const especie = lote ? especies.find(e => String(e.id) === String(lote.idEspecie)) : null;
+              return {
+                numeroLote: lote?.numeroLote || idLote,
+                especie: especie?.nombre || 'Desc.'
+              };
+            });
+
+            return (
+              <div key={meson.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 flex items-center flex-wrap gap-2">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded text-sm font-mono text-slate-500 border border-slate-200 shadow-sm">{meson.codigoUnico || 'S/C'}</span>
+                      {meson.nombre}
+                    </h3>
+                    <p className="text-[10px] text-slate-400 font-mono mt-1 px-1">ID: {meson.id}</p>
                   </div>
-                )}
-              </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => openForm(meson)} className="text-slate-400 hover:text-secondary" title="Editar">
+                      <Edit className="w-5 h-5" />
+                    </button>
+                    <button onClick={() => handleDelete(meson.id)} className="text-slate-400 hover:text-red-500" title="Eliminar">
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+                
+                <div className="space-y-3 flex-1">
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <CheckSquare className="w-4 h-4 text-slate-400" />
+                    <span className="text-sm">Capacidad: <strong>{meson.capacidadBandejas}</strong> bandejas</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <Boxes className="w-4 h-4 text-slate-400" />
+                    <span className="text-sm">Ocupación: <strong>{bandejasDelMeson.length}</strong> bandejas</span>
+                  </div>
+
+                  {!idViveroParam && (
+                    <div className="flex items-center gap-3 text-slate-600">
+                      <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600 font-medium">
+                        {viveros.find(v => v.id === meson.idVivero)?.nombre || 'Vivero Desconocido'}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="pt-3 mt-3 border-t border-slate-100">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-wider">Variedades Actuales</p>
+                    {lotesInfo.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {lotesInfo.map((info, idx) => (
+                          <div key={idx} className="flex items-center gap-1 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded shadow-sm">
+                            <span className="text-[10px] font-bold text-emerald-800">Lote {info.numeroLote}</span>
+                            <span className="text-[10px] font-medium text-emerald-600 border-l border-emerald-200 pl-1">{info.especie}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-400 italic">Mesón vacío (Sin lotes asignados)</p>
+                    )}
+                  </div>
+                </div>
 
               <div className="mt-6 pt-4 border-t border-border">
                 <button 
