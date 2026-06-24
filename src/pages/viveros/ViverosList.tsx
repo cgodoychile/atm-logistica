@@ -162,12 +162,12 @@ export default function ViverosList() {
             <div key={vivero.id} className="bg-surface border border-border rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
               {/* Premium faded background image */}
               <div 
-                className="absolute -right-4 -bottom-4 w-40 h-40 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-500 pointer-events-none z-0"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 opacity-20 group-hover:opacity-40 transition-all duration-500 pointer-events-none z-0 mix-blend-multiply"
                 style={{
                   backgroundImage: `url('/invernadero-bg.png')`,
                   backgroundSize: 'contain',
                   backgroundRepeat: 'no-repeat',
-                  backgroundPosition: 'bottom right'
+                  backgroundPosition: 'center'
                 }}
               />
               
