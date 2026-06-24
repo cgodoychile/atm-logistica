@@ -76,6 +76,8 @@ function Layout({ children }: { children: React.ReactNode }) {
       label: 'Infraestructura',
       links: [
         { name: 'Invernaderos', path: '/viveros', icon: <Trees className="w-4 h-4" /> },
+        { name: 'Módulos (Mesones)', path: '/mesones', icon: <Boxes className="w-4 h-4" /> },
+        { name: 'Bandejas', path: '/bandejas', icon: <Boxes className="w-4 h-4" /> },
         { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-4 h-4" /> },
         { name: 'Especies', path: '/especies', icon: <Leaf className="w-4 h-4" /> },
       ]
@@ -92,7 +94,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       label: 'Invernadero',
       links: [
         { name: 'Clima / Ambiente', path: '/clima', icon: <Thermometer className="w-4 h-4" /> },
-        { name: 'Riego y Nutrición', path: '/aplicaciones', icon: <Droplets className="w-4 h-4" /> },
+        { name: 'Manejos Agronómicos', path: '/aplicaciones', icon: <Droplets className="w-4 h-4" /> },
       ]
     },
     {

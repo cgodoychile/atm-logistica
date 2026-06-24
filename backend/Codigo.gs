@@ -278,22 +278,28 @@ function createRecord(sheetName, payload) {
   // Para esta versión PWA, esperamos que payload venga con las claves exactas en un array
   // PERO como en JS mandamos un objeto, haremos un parseo basado en el esquema.
   
-  // Función auxiliar de mapeo (Muy rudimentaria, para este caso específico)
+  // Función auxiliar de mapeo segura
   const mapPayloadToRow = (payloadObj, headersArr, generatedId) => {
     return headersArr.map((h, i) => {
       if (i === 0) return generatedId;
-      // Convertir "NOMBRE_MESON" a "nombreMeson" o similar, pero más fácil:
-      // Solo tomamos los valores en orden del objeto si es que coinciden, 
-      // o buscamos keys que coincidan en minúsculas ignorando guiones bajos.
-      let val = "";
+      
       const searchKey = h.toLowerCase().replace(/_/g, "");
+      
+      // Mapeos manuales para evitar problemas
+      if (searchKey === "activo" && payloadObj.activa !== undefined) return payloadObj.activa;
+      if (searchKey === "alturapromediocm" && payloadObj.alturaPromedio !== undefined) return payloadObj.alturaPromedio;
+      if (searchKey === "diametrocuellomm" && payloadObj.diametro !== undefined) return payloadObj.diametro;
+      if (searchKey === "observacion" && payloadObj.observaciones !== undefined) return payloadObj.observaciones;
+      if (searchKey === "observaciones" && payloadObj.observacion !== undefined) return payloadObj.observacion;
+
       for(let key in payloadObj) {
-        if(key.toLowerCase() === searchKey || key.toLowerCase().includes(searchKey) || searchKey.includes(key.toLowerCase())) {
-          val = payloadObj[key];
-          break;
+        if (key === "__usuario__" || key === "id") continue;
+        const normalizedKey = key.toLowerCase();
+        if (normalizedKey === searchKey) {
+          return payloadObj[key];
         }
       }
-      return val;
+      return "";
     });
   };
 
@@ -322,11 +328,25 @@ function updateRecord(sheetName, id, payload) {
       headers.forEach((h, colIndex) => {
         if (colIndex === 0) return; // No actualizar ID
         const searchKey = h.toLowerCase().replace(/_/g, "");
-        for(let key in payload) {
-          if(key.toLowerCase() === searchKey || key.toLowerCase().includes(searchKey) || searchKey.includes(key.toLowerCase())) {
-            sheet.getRange(row, colIndex + 1).setValue(payload[key]);
-            break;
+        
+        let mappedValue = undefined;
+        if (searchKey === "activo" && payload.activa !== undefined) mappedValue = payload.activa;
+        else if (searchKey === "alturapromediocm" && payload.alturaPromedio !== undefined) mappedValue = payload.alturaPromedio;
+        else if (searchKey === "diametrocuellomm" && payload.diametro !== undefined) mappedValue = payload.diametro;
+        else if (searchKey === "observacion" && payload.observaciones !== undefined) mappedValue = payload.observaciones;
+        else if (searchKey === "observaciones" && payload.observacion !== undefined) mappedValue = payload.observacion;
+        else {
+          for(let key in payload) {
+            if (key === "__usuario__" || key === "id") continue;
+            if(key.toLowerCase() === searchKey) {
+              mappedValue = payload[key];
+              break;
+            }
           }
+        }
+
+        if (mappedValue !== undefined) {
+          sheet.getRange(row, colIndex + 1).setValue(mappedValue);
         }
       });
       
