@@ -140,19 +140,28 @@ export interface Aplicacion {
   observaciones: string;
 }
 
+export interface AuditoriaLog {
+  id: string;
+  fecha: string;
+  usuario: string;
+  accion: string;
+  modulo: string;
+  detalle: string;
+}
+
 // ==========================================
 // HTTP HELPER
 // ==========================================
+let currentUserForLogs = 'Desconocido';
+
 async function fetchGAS(action: string, payload: any = {}) {
-  if ((GAS_URL as string) === 'TU_URL_DE_APPS_SCRIPT_AQUI') {
-    throw new Error('Falta configurar la URL de Google Apps Script en viveroService.ts');
-  }
   try {
+    const enrichedPayload = { ...payload, __usuario__: currentUserForLogs };
     const urlWithCacheBuster = `${GAS_URL}?t=${Date.now()}`;
     const response = await fetch(urlWithCacheBuster, {
       method: 'POST',
       cache: 'no-store',
-      body: JSON.stringify({ action, payload })
+      body: JSON.stringify({ action, payload: enrichedPayload })
     });
     const rawText = await response.text();
     let json;
@@ -213,8 +222,13 @@ export const viveroService = {
       cacheData.metas        = normalize(cacheData.metas        || [], 'idmeta');
       cacheData.clima        = normalize(cacheData.clima        || [], 'idclima');
       cacheData.aplicaciones = normalize(cacheData.aplicaciones || [], 'idaplicacion');
+      cacheData.auditoria    = normalize(cacheData.auditoria    || [], 'idlog');
     }
     return cacheData;
+  },
+
+  setCurrentUser: (name: string) => {
+    currentUserForLogs = name;
   },
 
   login: async (pin: string): Promise<Omit<Usuario, 'pin'>> => {
@@ -289,6 +303,10 @@ export const viveroService = {
   getMetas: async (): Promise<Meta[]> => {
     await viveroService._ensureCache();
     return cacheData.metas || [];
+  },
+  getAuditoria: async (): Promise<AuditoriaLog[]> => {
+    await viveroService._ensureCache();
+    return (cacheData.auditoria || []).sort((a: any, b: any) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
   },
   getClima: async (idVivero?: string): Promise<Clima[]> => {
     await viveroService._ensureCache();

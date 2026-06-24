@@ -4,7 +4,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
   AlertTriangle, Factory, Tags, FileText, Settings,
-  LogOut, Menu, ScanLine, Thermometer, Droplets, X, Users
+  LogOut, Menu, ScanLine, Thermometer, Droplets, X, Users, Activity
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
@@ -25,6 +25,7 @@ import ViveroDetails from './pages/viveros/ViveroDetails';
 import Clima from './pages/viveros/Clima';
 import Aplicaciones from './pages/viveros/Aplicaciones';
 import Usuarios from './pages/viveros/Usuarios';
+import Auditoria from './pages/viveros/Auditoria';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -106,6 +107,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       label: 'Administración',
       links: [
         { name: 'Usuarios y Permisos', path: '/usuarios', icon: <Users className="w-4 h-4" /> },
+        { name: 'Auditoría', path: '/auditoria', icon: <Activity className="w-4 h-4" /> },
       ]
     }] : [])
   ];
@@ -326,6 +328,7 @@ function App() {
                   <Route path="/clima" element={<Clima />} />
                   <Route path="/aplicaciones" element={<Aplicaciones />} />
                   <Route path="/usuarios" element={<Usuarios />} />
+                  <Route path="/auditoria" element={<Auditoria />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Layout>

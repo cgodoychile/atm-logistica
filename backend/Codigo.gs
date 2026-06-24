@@ -20,7 +20,8 @@ const DATABASE_SCHEMA = {
   "BANDEJAS": ["ID_BANDEJA", "CODIGO_BANDEJA", "ID_LOTE", "ID_MESON", "CAVIDADES", "ETAPA", "PLANTAS_ACTUALES", "FECHA_INGRESO"],
   "MOVIMIENTOS": ["ID_MOVIMIENTO", "FECHA", "ID_BANDEJA", "DESDE_MESON", "HACIA_MESON", "USUARIO"],
   "MORTALIDAD": ["ID_MORTALIDAD", "FECHA", "ID_BANDEJA", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
-  "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"]
+  "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"],
+  "AUDITORIA": ["ID_LOG", "FECHA", "USUARIO", "ACCION", "MODULO", "DETALLE"]
 };
 
 function setupDatabase() {
@@ -107,12 +108,12 @@ function doPost(e) {
       case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
       
       // DELETE
-      case "DELETE_USUARIO": responseData = deleteRecord("USUARIOS", payload.id); break;
-      case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id); break;
-      case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id); break;
-      case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id); break;
-      case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id); break;
-      case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id); break;
+      case "DELETE_USUARIO": responseData = deleteRecord("USUARIOS", payload.id, payload); break;
+      case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id, payload); break;
+      case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id, payload); break;
+      case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id, payload); break;
+      case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id, payload); break;
+      case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id, payload); break;
 
       default:
         throw new Error("Acción no reconocida: " + action);
@@ -177,7 +178,8 @@ function getAllData() {
     bandejas: getRecords("BANDEJAS", ["id", "codigoBandeja", "idLote", "idMeson", "cavidades", "etapa", "plantasActuales", "fechaIngreso"]),
     movimientos: getRecords("MOVIMIENTOS", ["id", "fecha", "idBandeja", "desdeMeson", "haciaMeson", "usuario"]),
     mortalidad: getRecords("MORTALIDAD", ["id", "fecha", "idBandeja", "cantidad", "tipoMuerte", "observacion"]),
-    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idBandeja", "alturaPromedio", "diametro", "observacion"])
+    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idBandeja", "alturaPromedio", "diametro", "observacion"]),
+    auditoria: getRecords("AUDITORIA", ["id", "fecha", "usuario", "accion", "modulo", "detalle"])
   };
 }
 
@@ -192,8 +194,28 @@ function registrarMovimiento(payload) {
 }
 
 // -------------------------------------------------------------
-// CORE CRUD
+// CORE CRUD & AUDITORIA
 // -------------------------------------------------------------
+
+function logAction(usuario, accion, modulo, detalle) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName("AUDITORIA");
+    if (!sheet) {
+      sheet = ss.insertSheet("AUDITORIA");
+      const headers = DATABASE_SCHEMA["AUDITORIA"];
+      const headerRange = sheet.getRange(1, 1, 1, headers.length);
+      headerRange.setValues([headers]);
+      headerRange.setFontWeight("bold").setBackground("#96be1f").setFontColor("white");
+      sheet.setFrozenRows(1);
+    }
+    const fecha = new Date().toISOString();
+    const id = "LOG" + new Date().getTime();
+    sheet.appendRow([id, fecha, usuario || "Sistema", accion, modulo, detalle]);
+  } catch(e) {
+    console.error("Error al registrar auditoria: " + e);
+  }
+}
 
 function getRawData(sheetName) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
@@ -278,6 +300,9 @@ function createRecord(sheetName, payload) {
   newRow = mapPayloadToRow(payload, headers, newId);
   sheet.appendRow(newRow);
   
+  const usuario = payload.__usuario__ || "Desconocido";
+  logAction(usuario, "CREAR", sheetName, "ID: " + newId);
+  
   return { id: newId, ...payload };
 }
 
@@ -304,13 +329,17 @@ function updateRecord(sheetName, id, payload) {
           }
         }
       });
+      
+      const usuario = payload.__usuario__ || "Desconocido";
+      logAction(usuario, "EDITAR", sheetName, "ID: " + id);
+      
       return { id, ...payload };
     }
   }
   throw new Error("Registro no encontrado para actualizar: " + id);
 }
 
-function deleteRecord(sheetName, id) {
+function deleteRecord(sheetName, id, payload = {}) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
   if (!sheet) throw new Error("Hoja no encontrada: " + sheetName);
   
@@ -319,6 +348,10 @@ function deleteRecord(sheetName, id) {
   for (let i = 1; i < data.length; i++) {
     if (data[i][0].toString() === id.toString()) {
       sheet.deleteRow(i + 1);
+      
+      const usuario = payload.__usuario__ || "Desconocido";
+      logAction(usuario, "ELIMINAR", sheetName, "ID: " + id);
+      
       return { success: true, deletedId: id };
     }
   }

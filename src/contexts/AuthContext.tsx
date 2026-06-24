@@ -23,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (pin: string) => {
     const userData = await viveroService.login(pin);
     setUser(userData);
+    viveroService.setCurrentUser(userData.nombre);
   };
 
   const logout = () => {
