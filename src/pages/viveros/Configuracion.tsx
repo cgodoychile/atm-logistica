@@ -1,15 +1,40 @@
 import { useState } from 'react';
-import { User, Bell, Shield, Moon, Monitor, CheckCircle } from 'lucide-react';
+import { User, Bell, Shield, Moon, Monitor, CheckCircle, AlertOctagon } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { viveroService } from '../../lib/api/viveroService';
 import toast from 'react-hot-toast';
 
 export default function Configuracion() {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const handleSave = () => {
     toast.success('Configuraciones guardadas localmente.');
+  };
+
+  const handleFactoryReset = async () => {
+    const confirm1 = window.confirm("⚠️ ADVERTENCIA CRÍTICA ⚠️\n\n¿Estás absolutamente seguro de que quieres BORRAR TODA LA BASE DE DATOS?\n\nEsto eliminará todos los registros de Invernaderos, Mesones, Lotes, Bandejas, etc. (Excepto los usuarios). Esta acción NO SE PUEDE DESHACER.");
+    if (!confirm1) return;
+    
+    const confirm2 = window.prompt("Para confirmar la eliminación total, escribe la palabra: RESETEAR");
+    if (confirm2 !== "RESETEAR") {
+      toast.error('Reinicio cancelado. La palabra no coincide.');
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      await viveroService.factoryReset();
+      toast.success('Base de datos reiniciada a cero. Los IDs empezarán en 001.');
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 2000);
+    } catch (e: any) {
+      toast.error('Error al reiniciar: ' + e.message);
+      setIsResetting(false);
+    }
   };
 
   return (
@@ -110,6 +135,25 @@ export default function Configuracion() {
               </button>
             </div>
           </div>
+
+          {/* DANGER ZONE - Solo Administradores */}
+          {user?.rol?.toLowerCase().includes('admin') && (
+            <div className="bg-red-50 border border-red-200 p-6 rounded-2xl shadow-sm mt-8">
+              <h3 className="text-lg font-black text-red-700 mb-2 flex items-center gap-2">
+                <AlertOctagon className="w-5 h-5" /> Zona de Peligro (Admin)
+              </h3>
+              <p className="text-sm text-red-600 mb-6">
+                El siguiente botón eliminará <strong>absolutamente todos los datos operativos</strong> del sistema (Invernaderos, Mesones, Bandejas, Movimientos, etc.) para comenzar la aplicación desde cero. Los IDs de creación volverán a inicializarse en 001. Las cuentas de usuario no serán eliminadas.
+              </p>
+              <button 
+                onClick={handleFactoryReset}
+                disabled={isResetting}
+                className="flex items-center justify-center w-full md:w-auto gap-2 bg-white text-red-600 border border-red-200 px-6 py-3 rounded-lg font-black hover:bg-red-600 hover:text-white transition-all shadow-sm disabled:opacity-50"
+              >
+                <AlertOctagon className="w-5 h-5" /> {isResetting ? 'Borrando Base de Datos...' : 'RESETEAR APLICACIÓN A CERO'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

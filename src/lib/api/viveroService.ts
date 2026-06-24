@@ -295,6 +295,13 @@ export const viveroService = {
     return data;
   },
 
+  // ---- FACTORY RESET ----
+  factoryReset: async (): Promise<any> => {
+    const res = await fetchGAS('FACTORY_RESET');
+    viveroService.invalidateCache();
+    return res;
+  },
+
   // ---- VIVEROS CRUD ----
   crearVivero: async (data: Omit<Vivero, 'id'>): Promise<Vivero> => {
     const res = await fetchGAS('CREATE_VIVERO', data);

@@ -81,6 +81,7 @@ function doPost(e) {
     switch(action) {
       case "LOGIN": responseData = handleLogin(payload); break;
       case "GET_ALL_DATA": responseData = getAllData(); break;
+      case "FACTORY_RESET": responseData = factoryReset(); break;
       
       // CREATE
       case "CREATE_VIVERO": responseData = createRecord("VIVEROS", payload); break;
@@ -127,6 +128,21 @@ function respondJSON(obj) {
 // -------------------------------------------------------------
 // FUNCIONES DE NEGOCIO
 // -------------------------------------------------------------
+
+function factoryReset() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  for (let sheetName in DATABASE_SCHEMA) {
+    if (sheetName === "USUARIOS") continue; // Preservar usuarios
+    const sheet = ss.getSheetByName(sheetName);
+    if (sheet) {
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        sheet.deleteRows(2, lastRow - 1);
+      }
+    }
+  }
+  return { message: "Base de datos reiniciada correctamente. Los IDs comenzarán desde 001." };
+}
 
 function handleLogin(payload) {
   const pin = payload.pin;
@@ -202,10 +218,24 @@ function createRecord(sheetName, payload) {
   const idColName = headers[0];
   let newId = payload.id;
   
-  // Generar ID automático si no viene (Ej: "BAN" + timestamp)
+  // Generar ID automático secuencial (Ej: "BAN001") si no viene
   if (!newId) {
     const prefix = idColName.split("_")[1].substring(0,3).toUpperCase(); 
-    newId = prefix + new Date().getTime().toString().substring(5);
+    const data = sheet.getDataRange().getValues();
+    let maxNum = 0;
+    
+    for (let i = 1; i < data.length; i++) {
+      const currentId = data[i][0];
+      if (currentId && typeof currentId === 'string' && currentId.startsWith(prefix)) {
+        const numStr = currentId.substring(prefix.length);
+        const num = parseInt(numStr, 10);
+        if (!isNaN(num) && num > maxNum) {
+          maxNum = num;
+        }
+      }
+    }
+    const nextNum = maxNum + 1;
+    newId = prefix + nextNum.toString().padStart(3, '0');
   }
   
   // Mapeo rudimentario asumiendo orden:
