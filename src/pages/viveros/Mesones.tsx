@@ -286,7 +286,8 @@ export default function Mesones() {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
           {mesones.length === 0 && (
              <div className="col-span-full py-12 text-center text-slate-500">
                No hay mesones registrados{idViveroParam && ' en este vivero'}.
