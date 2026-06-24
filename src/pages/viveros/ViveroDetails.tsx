@@ -203,23 +203,46 @@ export default function ViveroDetails() {
             <div className="p-6 border-b border-border">
               <h3 className="text-lg font-bold text-slate-900">Desglose por Módulos (Mesones)</h3>
             </div>
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border max-h-[400px] overflow-y-auto custom-scrollbar">
               {mesones.map(meson => {
-                const bandejasMeson = bandejas.filter(b => b.idMeson === meson.id).length;
+                const bandejasDelMeson = bandejas.filter(b => b.idMeson === meson.id);
+                const bandejasMeson = bandejasDelMeson.length;
                 const ocMeson = meson.capacidadBandejas > 0 ? ((bandejasMeson / meson.capacidadBandejas) * 100).toFixed(0) : "0";
                 
+                // Extraer Lotes y Especies únicos en este mesón
+                const lotesUnicos = Array.from(new Set(bandejasDelMeson.map(b => b.idLote))).filter(Boolean);
+                const lotesInfo = lotesUnicos.map(idLote => {
+                  const lote = lotes.find(l => l.id === idLote);
+                  const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+                  return {
+                    numeroLote: lote?.numeroLote || idLote,
+                    especie: especie?.nombre || 'Desc.'
+                  };
+                });
+                
                 return (
-                  <div key={meson.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
-                    <div className="flex items-center gap-4">
-                      <div className="bg-slate-100 w-10 h-10 rounded-xl flex items-center justify-center font-bold text-slate-600">
+                  <div key={meson.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between hover:bg-slate-50 transition-colors gap-4">
+                    <div className="flex items-start md:items-center gap-4">
+                      <div className="bg-slate-100 w-10 h-10 rounded-xl flex items-center justify-center font-bold text-slate-600 shrink-0">
                         {meson.codigoUnico}
                       </div>
                       <div>
                         <p className="font-bold text-slate-900">{meson.nombre}</p>
                         <p className="text-xs text-slate-500 font-medium">{bandejasMeson} / {meson.capacidadBandejas} bandejas</p>
+                        
+                        {lotesInfo.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {lotesInfo.map((info, idx) => (
+                              <span key={idx} className="text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200 font-medium shadow-sm">
+                                Lote {info.numeroLote} • {info.especie}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    
+                    <div className="flex items-center gap-3 shrink-0">
                       <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div 
                           className={`h-full rounded-full ${Number(ocMeson) > 90 ? 'bg-red-500' : 'bg-primary'}`} 
