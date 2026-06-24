@@ -16,18 +16,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Se elimina persistencia para forzar login al recargar (F5) o abrir nueva pestaña
+    const storedUser = localStorage.getItem('atm_user');
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        setUser(parsed);
+        viveroService.setCurrentUser(parsed.nombre);
+      } catch(e) {
+        localStorage.removeItem('atm_user');
+      }
+    }
     setIsLoading(false);
   }, []);
 
   const login = async (pin: string) => {
     const userData = await viveroService.login(pin);
     setUser(userData);
+    localStorage.setItem('atm_user', JSON.stringify(userData));
     viveroService.setCurrentUser(userData.nombre);
   };
 
   const logout = () => {
     setUser(null);
+    localStorage.removeItem('atm_user');
   };
 
   return (
