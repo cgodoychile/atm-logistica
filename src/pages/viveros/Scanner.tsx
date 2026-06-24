@@ -183,7 +183,7 @@ export default function Scanner() {
                 <h2 className="text-3xl font-black tracking-tight">{meson.nombre} <span className="text-lg font-medium text-slate-400 ml-2">({meson.codigoUnico})</span></h2>
               </div>
               <div className="bg-primary/20 text-primary px-3 py-1 rounded-full text-sm font-bold border border-primary/30">
-                {vivero ? vivero.nombre : 'Sin vivero'}
+                {vivero ? vivero.nombre : 'Sin invernadero'}
               </div>
             </div>
           </div>

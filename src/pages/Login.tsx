@@ -63,8 +63,7 @@ export default function Login() {
   };
 
   const handleContinue = () => {
-    const from = location.state?.from?.pathname + (location.state?.from?.search || '') || '/';
-    navigate(from, { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (

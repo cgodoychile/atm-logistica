@@ -39,7 +39,7 @@ export default function ViveroDetails() {
 
       const foundVivero = vivData.find(v => v.id === id);
       if (!foundVivero) {
-        toast.error('Vivero no encontrado');
+        toast.error('Invernadero no encontrado');
         navigate('/viveros');
         return;
       }
@@ -92,7 +92,7 @@ export default function ViveroDetails() {
   };
 
   if (loading || !vivero) {
-    return <div className="text-slate-900 animate-pulse p-8 font-medium">Cargando análisis de vivero...</div>;
+    return <div className="text-slate-900 animate-pulse font-medium">Cargando detalles del invernadero...</div>;
   }
 
   // Cálculos de Ocupación
@@ -196,7 +196,7 @@ export default function ViveroDetails() {
                 );
               })}
               {mesones.length === 0 && (
-                <div className="p-8 text-center text-slate-500 italic">No hay mesones registrados en este vivero.</div>
+                <div className="p-8 text-center text-slate-500 italic">No hay mesones registrados en este invernadero.</div>
               )}
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function ViveroDetails() {
                       </div>
                       <p className="text-xs text-slate-500 mb-2">
                         Aplicado a: <strong className="text-slate-700">
-                          {manejo.tipoLugar === 'VIVERO' ? 'Vivero Completo' : mesones.find(m => m.id === manejo.idLugar)?.nombre || 'Mesón'}
+                          {manejo.tipoLugar === 'VIVERO' ? 'Invernadero Completo' : mesones.find(m => m.id === manejo.idLugar)?.nombre || 'Mesón'}
                         </strong>
                       </p>
                       {manejo.observaciones && (
@@ -286,7 +286,7 @@ export default function ViveroDetails() {
                   })}
                   className="w-full bg-slate-50 border border-border text-slate-900 rounded-xl px-4 py-3 font-medium focus:ring-2 focus:ring-primary/50 outline-none"
                 >
-                  <option value="VIVERO">Vivero Completo</option>
+                  <option value="VIVERO">Invernadero Completo</option>
                   <option value="MESON">Mesón Específico</option>
                 </select>
               </div>

@@ -50,7 +50,7 @@ export default function Dashboard() {
   };
 
   if (loading || !stats) {
-    return <div className="text-slate-900 animate-pulse font-medium">Cargando métricas del vivero...</div>;
+    return <div className="text-slate-900 animate-pulse font-medium">Cargando métricas del invernadero...</div>;
   }
 
   // Generar datos para el gráfico de metas vs actual (Progreso mensual simulado para visual)
@@ -74,7 +74,7 @@ export default function Dashboard() {
     <div className="space-y-6 pb-20">
       <header className="flex justify-between items-end mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Viveros</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Invernaderos</h1>
           <p className="text-slate-500 mt-1">Resumen en tiempo real de producción, mortalidad y metas.</p>
         </div>
         <button 
@@ -189,7 +189,7 @@ export default function Dashboard() {
         <div className="bg-surface border border-border p-5 rounded-2xl flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Viveros Activos</p>
+              <p className="text-slate-500 font-medium text-sm">Invernaderos Activos</p>
               <h2 className="text-3xl font-black text-slate-900 mt-1">{stats.operacion.viveros}</h2>
             </div>
             <div className="p-3 bg-orange-500/10 text-orange-600 rounded-xl">

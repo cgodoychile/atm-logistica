@@ -84,21 +84,21 @@ export default function ViverosList() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Viveros y Mesones</h1>
-          <p className="text-slate-500 mt-1">Gestión de viveros, su capacidad y distribución.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Invernaderos y Mesones</h1>
+          <p className="text-slate-500 mt-1">Gestión de invernaderos, su capacidad y distribución.</p>
         </div>
         <button 
           onClick={() => openForm()}
           className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-sm"
         >
-          <Plus className="w-5 h-5" /> Nuevo Vivero
+          <Plus className="w-5 h-5" /> Nuevo Invernadero
         </button>
       </header>
 
       {showForm && (
         <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900 mb-4">
-            {editingId ? 'Editar Vivero' : 'Crear Nuevo Vivero'}
+            {editingId ? 'Editar Invernadero' : 'Crear Nuevo Invernadero'}
           </h2>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -147,7 +147,7 @@ export default function ViverosList() {
                 disabled={isSubmitting}
                 className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
-                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Vivero')}
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Invernadero')}
               </button>
             </div>
           </form>
@@ -155,7 +155,7 @@ export default function ViverosList() {
       )}
 
       {loading ? (
-        <div className="text-slate-900 animate-pulse">Cargando viveros...</div>
+        <div className="text-slate-900 animate-pulse">Cargando invernaderos...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {viveros.map(vivero => (
@@ -211,7 +211,7 @@ export default function ViverosList() {
           ))}
           {viveros.length === 0 && (
              <div className="col-span-full py-12 text-center text-slate-500">
-               No hay viveros registrados.
+               No hay invernaderos registrados.
              </div>
           )}
         </div>

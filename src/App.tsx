@@ -25,6 +25,7 @@ import Clima from './pages/viveros/Clima';
 import Aplicaciones from './pages/viveros/Aplicaciones';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { useRegisterSW } from 'virtual:pwa-register/react';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -58,7 +59,7 @@ function Layout({ children }: { children: React.ReactNode }) {
     {
       label: 'Infraestructura',
       links: [
-        { name: 'Viveros', path: '/viveros', icon: <Trees className="w-4 h-4" /> },
+        { name: 'Invernaderos', path: '/viveros', icon: <Trees className="w-4 h-4" /> },
         { name: 'Gestión de Lotes', path: '/lotes', icon: <Boxes className="w-4 h-4" /> },
         { name: 'Especies', path: '/especies', icon: <Leaf className="w-4 h-4" /> },
       ]
@@ -206,29 +207,31 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegistered(r) {
+      // Opcional: chequear actualizaciones periódicamente si se desea
+      if (r) {
+        setInterval(() => {
+          r.update();
+        }, 120_000);
+      }
+    }
+  });
+
   useEffect(() => {
-    const checkForUpdates = async () => {
-      try {
-        const res = await fetch(`/?t=${Date.now()}`);
-        const text = await res.text();
-        const currentScripts = Array.from(document.scripts).map(s => s.src).filter(s => s.includes('/assets/index-'));
-        const match = text.match(/\/assets\/index-[^"]+\.js/g);
-        if (match && currentScripts.length > 0) {
-          const newScript = match[0];
-          const currentScript = currentScripts[0];
-          if (!currentScript.includes(newScript)) {
-            toast('¡Nueva versión disponible! Actualizando...', {
-              icon: '🔄', duration: 4000,
-              style: { background: '#22c55e', color: 'white', fontWeight: 'bold' }
-            });
-            setTimeout(() => window.location.reload(), 4000);
-          }
-        }
-      } catch { /* ignorar errores de red */ }
-    };
-    const interval = setInterval(checkForUpdates, 120_000);
-    return () => clearInterval(interval);
-  }, []);
+    if (needRefresh) {
+      toast('¡Nueva versión disponible! Actualizando...', {
+        icon: '🔄', duration: 4000,
+        style: { background: '#22c55e', color: 'white', fontWeight: 'bold' }
+      });
+      setTimeout(() => {
+        updateServiceWorker(true);
+      }, 4000);
+    }
+  }, [needRefresh, updateServiceWorker]);
 
   return (
     <AuthProvider>
