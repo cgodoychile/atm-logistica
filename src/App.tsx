@@ -250,6 +250,12 @@ if (typeof window !== 'undefined' && window.location.pathname !== '/') {
 }
 
 function App() {
+  useEffect(() => {
+    if (localStorage.getItem('atm_dark_mode') === 'true') {
+      document.documentElement.classList.add('dark');
+    }
+  }, []);
+
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,

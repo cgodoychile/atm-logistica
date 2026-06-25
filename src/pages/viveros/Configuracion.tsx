@@ -7,13 +7,24 @@ import toast from 'react-hot-toast';
 export default function Configuracion() {
   const { user, updateLocalUser } = useAuth();
   const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('atm_dark_mode') === 'true');
   const [isResetting, setIsResetting] = useState(false);
   
   // My Profile State
   const [editNombre, setEditNombre] = useState(user?.nombre || '');
   const [editPin, setEditPin] = useState('');
   const [isUpdatingSelf, setIsUpdatingSelf] = useState(false);
+
+  const handleToggleDarkMode = () => {
+    const newVal = !darkMode;
+    setDarkMode(newVal);
+    localStorage.setItem('atm_dark_mode', String(newVal));
+    if (newVal) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const handleSave = () => {
     toast.success('Configuraciones guardadas localmente.');
@@ -162,11 +173,11 @@ export default function Configuracion() {
                   </div>
                   <div>
                     <h4 className="font-bold text-slate-900">Modo Oscuro</h4>
-                    <p className="text-sm text-slate-500">Cambia la apariencia visual de la app (Demo).</p>
+                    <p className="text-sm text-slate-500">Cambia la apariencia visual de la app.</p>
                   </div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" checked={darkMode} onChange={() => setDarkMode(!darkMode)} />
+                  <input type="checkbox" className="sr-only peer" checked={darkMode} onChange={handleToggleDarkMode} />
                   <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-800"></div>
                 </label>
               </div>
