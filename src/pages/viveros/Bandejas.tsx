@@ -61,8 +61,7 @@ export default function Bandejas() {
       setFechaIngreso(bandeja.fechaIngreso);
     } else {
       setEditingId(null);
-      const corr = bandejas.length + 1;
-      setCodigoBandeja(`BND-${corr.toString().padStart(5, '0')}`);
+      setCodigoBandeja('');
       setIdMeson(idMesonParam || '');
       setIdLote('');
       setCavidades(50);
@@ -72,6 +71,16 @@ export default function Bandejas() {
     }
     setShowForm(true);
   };
+
+  useEffect(() => {
+    if (showForm && !editingId && idLote) {
+      const bandejasDelLote = bandejas.filter(b => String(b.idLote) === String(idLote));
+      const corr = bandejasDelLote.length + 1;
+      setCodigoBandeja(`BND-${corr.toString().padStart(3, '0')}`);
+    } else if (showForm && !editingId && !idLote) {
+      setCodigoBandeja('');
+    }
+  }, [idLote, showForm, editingId, bandejas]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

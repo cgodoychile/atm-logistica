@@ -47,6 +47,32 @@ function setupDatabase() {
   }
 }
 
+function repararCorrelativosBandejas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheetBandejas = ss.getSheetByName('BANDEJAS');
+  
+  if (!sheetBandejas) return;
+  
+  const data = sheetBandejas.getDataRange().getValues();
+  if (data.length <= 1) return; // Sólo cabeceras
+  
+  const lotesCount = {};
+  
+  for (let i = 1; i < data.length; i++) {
+    const idLote = data[i][2]; // Índice 2 es ID_LOTE
+    if (!idLote) continue;
+    
+    if (!lotesCount[idLote]) lotesCount[idLote] = 0;
+    lotesCount[idLote]++;
+    
+    const corr = lotesCount[idLote];
+    const nuevoCodigo = `BND-${corr.toString().padStart(3, '0')}`;
+    
+    // Asignar el nuevo código a la columna CODIGO_BANDEJA (columna 2, índice 1)
+    sheetBandejas.getRange(i + 1, 2).setValue(nuevoCodigo);
+  }
+}
+
 // -------------------------------------------------------------
 // RESPUESTA CORS OPTIONS
 // -------------------------------------------------------------
