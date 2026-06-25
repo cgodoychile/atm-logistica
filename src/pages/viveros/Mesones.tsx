@@ -69,6 +69,7 @@ export default function Mesones() {
       setIdVivero(targetVivero);
     }
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSave = async (e: React.FormEvent) => {
