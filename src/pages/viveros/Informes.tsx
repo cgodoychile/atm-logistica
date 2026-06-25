@@ -380,15 +380,15 @@ export default function Informes() {
                       {causasOrdenadas.map(([causa, cantidad], idx) => {
                         const porcentaje = totalMuertas > 0 ? (cantidad / totalMuertas) * 100 : 0;
                         return (
-                          <div key={causa} className="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-border">
+                          <div key={causa} className="grid grid-cols-[auto_3fr_4fr_auto_auto] items-center gap-4 bg-slate-50 p-3 rounded-xl border border-border">
                             <div className="w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
                               {idx + 1}
                             </div>
-                            <div className="w-24 md:w-32 font-bold text-slate-700 text-sm truncate">{causa}</div>
-                            <div className="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div className="font-bold text-slate-700 text-sm truncate" title={causa}>{causa}</div>
+                            <div className="h-3 bg-slate-200 rounded-full overflow-hidden w-full">
                               <div className="h-full bg-red-400 rounded-full" style={{ width: `${porcentaje}%` }} />
                             </div>
-                            <div className="w-16 text-right font-black text-slate-800 text-sm">
+                            <div className="text-right font-black text-slate-800 text-sm w-16">
                               {cantidad.toLocaleString()}
                             </div>
                             <div className="w-12 text-right text-xs font-bold text-slate-500">
@@ -410,6 +410,31 @@ export default function Informes() {
             </div>
           );
         })}
+
+        {/* CIERRE DEL REPORTE */}
+        <div className="min-h-screen p-12 bg-white print:break-before-page border border-border print:border-none print:shadow-none rounded-3xl shadow-sm flex flex-col justify-center items-center text-center relative overflow-hidden">
+          <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-8 border border-slate-200">
+            <CheckCircle className="w-12 h-12 text-primary" />
+          </div>
+          <h2 className="text-4xl font-black text-slate-900 mb-6">Fin del Reporte Analítico</h2>
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed mb-12">
+            Los datos presentados en este informe han sido extraídos automáticamente de los registros operacionales del sistema. Cualquier anomalía estadística debe ser verificada físicamente en terreno.
+          </p>
+
+          <div className="grid grid-cols-2 gap-16 w-full max-w-3xl mt-12 pt-12 border-t border-slate-200">
+            <div>
+              <div className="border-b border-slate-400 w-48 mx-auto mb-4"></div>
+              <p className="font-bold text-slate-800">Jefatura de Operaciones</p>
+              <p className="text-sm text-slate-500">Revisión y Conformidad</p>
+            </div>
+            <div>
+              <div className="border-b border-slate-400 w-48 mx-auto mb-4"></div>
+              <p className="font-bold text-slate-800">Gerencia Agrícola</p>
+              <p className="text-sm text-slate-500">Visto Bueno</p>
+            </div>
+          </div>
+        </div>
+
       </div>
     );
   };
