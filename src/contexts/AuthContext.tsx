@@ -6,6 +6,7 @@ interface AuthContextType {
   user: Omit<Usuario, 'pin'> | null;
   login: (pin: string) => Promise<void>;
   logout: () => void;
+  updateLocalUser: (userData: Omit<Usuario, 'pin'>) => void;
   isLoading: boolean;
 }
 
@@ -41,8 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('atm_user');
   };
 
+  const updateLocalUser = (userData: Omit<Usuario, 'pin'>) => {
+    setUser(userData);
+    localStorage.setItem('atm_user', JSON.stringify(userData));
+    viveroService.setCurrentUser(userData.nombre);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, login, logout, updateLocalUser, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

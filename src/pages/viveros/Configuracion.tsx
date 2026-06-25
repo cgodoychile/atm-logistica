@@ -1,14 +1,19 @@
 import { useState } from 'react';
-import { User, Bell, Shield, Moon, Monitor, CheckCircle, AlertOctagon } from 'lucide-react';
+import { User, Bell, Shield, Moon, Monitor, CheckCircle, AlertOctagon, Key, Save } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { viveroService } from '../../lib/api/viveroService';
 import toast from 'react-hot-toast';
 
 export default function Configuracion() {
-  const { user } = useAuth();
+  const { user, updateLocalUser } = useAuth();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  
+  // My Profile State
+  const [editNombre, setEditNombre] = useState(user?.nombre || '');
+  const [editPin, setEditPin] = useState('');
+  const [isUpdatingSelf, setIsUpdatingSelf] = useState(false);
 
   const handleSave = () => {
     toast.success('Configuraciones guardadas localmente.');
@@ -37,6 +42,28 @@ export default function Configuracion() {
     }
   };
 
+  const handleUpdateSelf = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsUpdatingSelf(true);
+    
+    try {
+      const updateData: any = { nombre: editNombre };
+      if (editPin && editPin.trim().length > 0) {
+        updateData.pin = editPin;
+      }
+      
+      await viveroService.actualizarUsuario(user.id, updateData);
+      updateLocalUser({ ...user, nombre: editNombre });
+      toast.success('Datos actualizados correctamente');
+      setEditPin(''); // clear PIN field
+    } catch (error: any) {
+      toast.error('Error al actualizar datos: ' + error.message);
+    } finally {
+      setIsUpdatingSelf(false);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <header className="mb-8 print:hidden">
@@ -61,12 +88,46 @@ export default function Configuracion() {
 
           <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Shield className="w-4 h-4 text-slate-400" /> Seguridad
+              <Shield className="w-4 h-4 text-slate-400" /> Mis Datos Personales
             </h3>
-            <p className="text-xs text-slate-500 mb-4">Para cambiar tu PIN de acceso o rol, contacta a un administrador de base de datos.</p>
-            <button className="w-full py-2 bg-slate-100 text-slate-400 rounded-lg text-sm font-medium cursor-not-allowed">
-              Cambiar PIN (Bloqueado)
-            </button>
+            
+            <form onSubmit={handleUpdateSelf} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Tu Nombre</label>
+                <input 
+                  type="text" 
+                  value={editNombre}
+                  onChange={(e) => setEditNombre(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Nuevo PIN (Opcional)</label>
+                <div className="relative">
+                  <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input 
+                    type="password" 
+                    value={editPin}
+                    onChange={(e) => setEditPin(e.target.value)}
+                    placeholder="Dejar en blanco para no cambiar"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-4 py-2 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono font-bold tracking-widest text-sm"
+                    maxLength={6}
+                  />
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1">Si cambias el PIN, lo necesitarás para el próximo inicio de sesión.</p>
+              </div>
+
+              <button 
+                type="submit"
+                disabled={isUpdatingSelf}
+                className="w-full py-2 bg-primary text-white rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" /> 
+                {isUpdatingSelf ? 'Guardando...' : 'Actualizar mis datos'}
+              </button>
+            </form>
           </div>
         </div>
 
