@@ -213,43 +213,42 @@ export default function Informes() {
 
   const renderMensual = () => {
     return (
-      <div className="bg-white print:bg-transparent w-full">
+      <div className="bg-slate-50 print:bg-transparent w-full">
         
-        {/* PORTADA PREMIUM */}
-        <div className="min-h-screen flex flex-col justify-center items-center p-12 bg-slate-900 text-white print:break-after-page print:bg-slate-900 rounded-3xl print:rounded-none shadow-2xl mb-8 print:mb-0 relative overflow-hidden">
-          {/* Decorative background circles */}
-          <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary/20 rounded-full blur-3xl"></div>
+        {/* PORTADA PREMIUM CLARA */}
+        <div className="min-h-screen flex flex-col justify-center items-center p-12 bg-white text-slate-900 print:break-after-page border border-border rounded-3xl print:rounded-none shadow-2xl mb-8 print:mb-0 relative overflow-hidden">
+          <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary/5 rounded-full blur-3xl"></div>
           
           <div className="z-10 text-center space-y-8 max-w-3xl">
-            <div className="w-24 h-24 bg-white/10 rounded-3xl backdrop-blur-md mx-auto flex items-center justify-center border border-white/20 shadow-xl">
+            <div className="w-24 h-24 bg-white rounded-3xl mx-auto flex items-center justify-center shadow-lg border border-slate-100">
               <Leaf className="w-12 h-12 text-primary" />
             </div>
             
-            <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-tight drop-shadow-lg">
+            <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-tight text-slate-900">
               Reporte de Rendimiento y Sobrevivencia Mensual
             </h1>
             
-            <div className="w-32 h-1.5 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-lg"></div>
+            <div className="w-32 h-1.5 bg-primary mx-auto rounded-full"></div>
             
-            <p className="text-xl text-slate-300 font-light">
-              Análisis detallado por Invernadero y Módulo de Aclimatización.
+            <p className="text-xl text-slate-500 font-medium">
+              Análisis Ejecutivo por Invernadero y Módulo de Aclimatización.
             </p>
             
-            <div className="pt-12 mt-12 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-              <div className="bg-white/5 p-6 rounded-2xl backdrop-blur-sm border border-white/10 shadow-lg">
-                <h3 className="font-bold text-primary mb-2 flex items-center gap-2"><Trees className="w-5 h-5"/> Leyenda: Sobrevivencia</h3>
-                <p className="text-sm text-slate-300">Representa el inventario neto actual de plantas vivas, calculado sobre el stock inicial menos las bajas registradas. Indica el volumen productivo sano de cada módulo.</p>
+            <div className="pt-12 mt-12 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Trees className="w-5 h-5 text-primary"/> Leyenda: Sobrevivencia</h3>
+                <p className="text-sm text-slate-600">Representa el inventario neto actual de plantas vivas, calculado sobre el stock inicial menos las bajas registradas. Indica el volumen productivo sano de cada módulo.</p>
               </div>
-              <div className="bg-white/5 p-6 rounded-2xl backdrop-blur-sm border border-white/10 shadow-lg">
-                <h3 className="font-bold text-secondary mb-2 flex items-center gap-2"><Skull className="w-5 h-5"/> Leyenda: Mortalidad</h3>
-                <p className="text-sm text-slate-300">Desglose porcentual y absoluto de las causas (fitosanitarias, mecánicas, estrés) que han provocado la baja definitiva de los plantines en cada invernadero.</p>
+              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Skull className="w-5 h-5 text-red-500"/> Leyenda: Mortalidad</h3>
+                <p className="text-sm text-slate-600">Desglose porcentual y absoluto de las causas (fitosanitarias, mecánicas, estrés) que han provocado la baja definitiva de los plantines en cada invernadero.</p>
               </div>
             </div>
             
             <div className="pt-12 text-slate-400 text-sm font-medium">
               <p>Generado el {new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-              <p>ATM Logística Forestal · Documento Confidencial</p>
+              <p>ATM Logística Forestal · Documento Oficial</p>
             </div>
           </div>
         </div>
@@ -266,84 +265,148 @@ export default function Informes() {
           const totalMuertas = mortalidadVivero.reduce((acc, m) => acc + (m.cantidad || 0), 0);
           
           const totalHistorico = totalVivas + totalMuertas;
-          const sobrevivenciaPct = totalHistorico > 0 ? ((totalVivas / totalHistorico) * 100).toFixed(1) : '0.0';
-          const mortalidadPct = totalHistorico > 0 ? ((totalMuertas / totalHistorico) * 100).toFixed(1) : '0.0';
+          const sobrevivenciaPct = totalHistorico > 0 ? (totalVivas / totalHistorico) * 100 : 0;
+          const mortalidadPct = totalHistorico > 0 ? (totalMuertas / totalHistorico) * 100 : 0;
 
           const causas: Record<string, number> = {};
+          const mesesAgrupados: Record<string, { vivas: number, muertas: number }> = {};
+          
           mortalidadVivero.forEach(m => {
             const causa = m.tipoMuerte || 'Desconocida';
             causas[causa] = (causas[causa] || 0) + (m.cantidad || 0);
+            
+            const mesAnio = new Date(m.fecha).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+            if (!mesesAgrupados[mesAnio]) mesesAgrupados[mesAnio] = { vivas: 0, muertas: 0 };
+            mesesAgrupados[mesAnio].muertas += (m.cantidad || 0);
           });
+          
+          // Agrupar sobrevivencia mensual (estimada por fecha de siembra de bandejas)
+          bandejasVivero.forEach(b => {
+             const mesAnio = new Date(b.fechaSiembra || new Date()).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+             if (!mesesAgrupados[mesAnio]) mesesAgrupados[mesAnio] = { vivas: 0, muertas: 0 };
+             mesesAgrupados[mesAnio].vivas += (b.plantasActuales || 0);
+          });
+
           const causasOrdenadas = Object.entries(causas).sort((a,b) => b[1] - a[1]);
+          const causaPrincipal = causasOrdenadas.length > 0 ? causasOrdenadas[0] : null;
+
+          let conclusionSobrevivencia = "";
+          if (sobrevivenciaPct >= 95) {
+             conclusionSobrevivencia = "El recinto presenta un nivel de sobrevivencia excelente, superando los márgenes de seguridad. El manejo agronómico en este periodo ha sido óptimo.";
+          } else if (sobrevivenciaPct >= 85) {
+             conclusionSobrevivencia = "La ocupación y sobrevivencia se encuentran en parámetros normales, indicando un desarrollo estable del cultivo, aunque con oportunidad de mejora técnica.";
+          } else if (totalHistorico > 0) {
+             conclusionSobrevivencia = "ALERTA: Los índices de sobrevivencia están por debajo del margen esperado. Se recomienda revisión inmediata de los protocolos fitosanitarios y climáticos.";
+          } else {
+             conclusionSobrevivencia = "Instalación sin ingresos de plantas registrados en el periodo evaluado.";
+          }
+
+          let conclusionMortalidad = "";
+          if (causaPrincipal) {
+             const pctCausa = ((causaPrincipal[1] / totalMuertas) * 100).toFixed(1);
+             conclusionMortalidad = `El análisis revela que la principal causa de bajas es "${causaPrincipal[0]}", responsable del ${pctCausa}% de la mortalidad en esta instalación. Es imperativo enfocar los esfuerzos de mitigación y control en este vector específico durante el próximo ciclo.`;
+          } else if (totalVivas > 0) {
+             conclusionMortalidad = "No se registran eventos de mortalidad en el periodo actual. El estatus sanitario se mantiene con un 100% de eficiencia frente a los registros en sistema.";
+          }
 
           return (
-            <div key={vivero.id} className="min-h-screen p-8 md:p-12 bg-white print:bg-white print:break-before-page border-b-8 border-slate-100 print:border-none print:shadow-none mb-8 rounded-3xl shadow-sm">
+            <div key={vivero.id} className="min-h-screen p-8 md:p-12 bg-white print:bg-white print:break-before-page border border-border print:border-none print:shadow-none mb-8 rounded-3xl shadow-sm">
               <ReportHeader 
-                titulo={`Reporte: ${vivero.nombre}`} 
+                titulo={`Reporte Analítico: ${vivero.nombre}`} 
                 subtitle={`Módulo ${index + 1} de ${viveros.length} | Capacidad: ${vivero.capacidadMaxima?.toLocaleString() || 'N/A'}`} 
               />
               
+              <div className="bg-slate-50 border-l-4 border-primary p-6 rounded-r-xl mb-12 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Resumen Ejecutivo de Desempeño</h3>
+                <p className="text-slate-700 leading-relaxed mb-4 font-medium">{conclusionSobrevivencia}</p>
+                {conclusionMortalidad && <p className="text-slate-700 leading-relaxed font-medium">{conclusionMortalidad}</p>}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                <div className="bg-emerald-50 border border-emerald-200 p-8 rounded-3xl text-center shadow-inner relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-4 opacity-10">
-                    <Leaf className="w-24 h-24 text-emerald-900" />
-                  </div>
-                  <p className="text-sm font-black text-emerald-700 uppercase tracking-widest mb-2 relative z-10">Plantas Vivas (Sobrevivencia)</p>
-                  <p className="text-5xl md:text-6xl font-black text-emerald-900 mb-2 relative z-10">{totalVivas.toLocaleString()}</p>
-                  <div className="inline-block bg-emerald-200 text-emerald-800 px-4 py-1 rounded-full text-sm font-bold relative z-10">
-                    {sobrevivenciaPct}% del stock
+                <div className="bg-white border border-slate-200 p-8 rounded-3xl text-center shadow-sm relative overflow-hidden">
+                  <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-2 relative z-10">Plantas Vivas (Sobrevivencia)</p>
+                  <p className="text-5xl md:text-6xl font-black text-emerald-600 mb-2 relative z-10">{totalVivas.toLocaleString()}</p>
+                  <div className="inline-block bg-emerald-50 text-emerald-700 px-4 py-1 rounded-full text-sm font-bold relative z-10 border border-emerald-100">
+                    {sobrevivenciaPct.toFixed(1)}% del stock
                   </div>
                 </div>
 
-                <div className="bg-red-50 border border-red-200 p-8 rounded-3xl text-center shadow-inner relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-4 opacity-10">
-                    <Skull className="w-24 h-24 text-red-900" />
-                  </div>
-                  <p className="text-sm font-black text-red-700 uppercase tracking-widest mb-2 relative z-10">Plantas Bajas (Mortalidad)</p>
-                  <p className="text-5xl md:text-6xl font-black text-red-900 mb-2 relative z-10">{totalMuertas.toLocaleString()}</p>
-                  <div className="inline-block bg-red-200 text-red-800 px-4 py-1 rounded-full text-sm font-bold relative z-10">
-                    {mortalidadPct}% del stock
+                <div className="bg-white border border-slate-200 p-8 rounded-3xl text-center shadow-sm relative overflow-hidden">
+                  <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-2 relative z-10">Plantas Bajas (Mortalidad)</p>
+                  <p className="text-5xl md:text-6xl font-black text-red-500 mb-2 relative z-10">{totalMuertas.toLocaleString()}</p>
+                  <div className="inline-block bg-red-50 text-red-700 px-4 py-1 rounded-full text-sm font-bold relative z-10 border border-red-100">
+                    {mortalidadPct.toFixed(1)}% del stock
                   </div>
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-xl font-black text-slate-800 border-b-2 border-slate-200 pb-4 mb-8 flex items-center gap-3">
-                  <AlertTriangle className="w-6 h-6 text-secondary"/> 
-                  Análisis de Causas de Mortalidad en {vivero.nombre}
-                </h3>
-                
-                {causasOrdenadas.length > 0 ? (
-                  <div className="space-y-6">
-                    {causasOrdenadas.map(([causa, cantidad], idx) => {
-                      const porcentaje = totalMuertas > 0 ? (cantidad / totalMuertas) * 100 : 0;
-                      return (
-                        <div key={causa} className="flex items-center gap-4 md:gap-6">
-                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-400 shrink-0">
-                            {idx + 1}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                {/* Tabla Mensual */}
+                <div>
+                   <h3 className="text-xl font-black text-slate-800 border-b-2 border-slate-100 pb-4 mb-6 flex items-center gap-3">
+                     <Activity className="w-5 h-5 text-primary"/> Tendencia Mensual
+                   </h3>
+                   <div className="bg-white border border-border rounded-2xl overflow-hidden shadow-sm">
+                     <table className="w-full text-left text-sm">
+                       <thead className="bg-slate-50 text-slate-500 border-b border-border">
+                         <tr>
+                           <th className="p-4 font-bold">Mes</th>
+                           <th className="p-4 font-bold text-right">Mortalidad</th>
+                           <th className="p-4 font-bold text-right">Sobrevivencia (Stock)</th>
+                         </tr>
+                       </thead>
+                       <tbody className="divide-y divide-border">
+                         {Object.entries(mesesAgrupados).length > 0 ? Object.entries(mesesAgrupados).map(([mes, datos]) => (
+                           <tr key={mes} className="hover:bg-slate-50">
+                             <td className="p-4 font-bold text-slate-700 capitalize">{mes}</td>
+                             <td className="p-4 text-right font-bold text-red-500">{datos.muertas > 0 ? datos.muertas.toLocaleString() : '-'}</td>
+                             <td className="p-4 text-right font-bold text-emerald-600">{datos.vivas.toLocaleString()}</td>
+                           </tr>
+                         )) : (
+                           <tr><td colSpan={3} className="p-8 text-center text-slate-500 italic">No hay historial mensual registrado.</td></tr>
+                         )}
+                       </tbody>
+                     </table>
+                   </div>
+                </div>
+
+                {/* Causas */}
+                <div>
+                  <h3 className="text-xl font-black text-slate-800 border-b-2 border-slate-100 pb-4 mb-6 flex items-center gap-3">
+                    <AlertTriangle className="w-5 h-5 text-secondary"/> Desglose de Causas
+                  </h3>
+                  {causasOrdenadas.length > 0 ? (
+                    <div className="space-y-4">
+                      {causasOrdenadas.map(([causa, cantidad], idx) => {
+                        const porcentaje = totalMuertas > 0 ? (cantidad / totalMuertas) * 100 : 0;
+                        return (
+                          <div key={causa} className="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-border">
+                            <div className="w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                              {idx + 1}
+                            </div>
+                            <div className="w-24 md:w-32 font-bold text-slate-700 text-sm truncate">{causa}</div>
+                            <div className="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+                              <div className="h-full bg-red-400 rounded-full" style={{ width: `${porcentaje}%` }} />
+                            </div>
+                            <div className="w-16 text-right font-black text-slate-800 text-sm">
+                              {cantidad.toLocaleString()}
+                            </div>
+                            <div className="w-12 text-right text-xs font-bold text-slate-500">
+                              {porcentaje.toFixed(1)}%
+                            </div>
                           </div>
-                          <div className="w-32 md:w-48 font-bold text-slate-700 text-sm md:text-base">{causa}</div>
-                          <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden shadow-inner">
-                            <div className="h-full bg-gradient-to-r from-red-400 to-red-600 rounded-full" style={{ width: `${porcentaje}%` }} />
-                          </div>
-                          <div className="w-24 md:w-32 text-right font-black text-slate-800 text-base md:text-lg">
-                            {cantidad.toLocaleString()}
-                          </div>
-                          <div className="w-16 md:w-20 text-right text-xs md:text-sm font-bold text-slate-500">
-                            {porcentaje.toFixed(1)}%
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-12 text-center">
-                    <CheckCircle className="w-16 h-16 text-emerald-400 mx-auto mb-4" />
-                    <h4 className="text-xl font-bold text-slate-700">Instalación sin bajas registradas</h4>
-                    <p className="text-slate-500 mt-2">No se han procesado ingresos de mortalidad para las bandejas ubicadas en este recinto.</p>
-                  </div>
-                )}
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center h-full flex flex-col justify-center items-center">
+                      <CheckCircle className="w-12 h-12 text-emerald-400 mb-3" />
+                      <p className="text-slate-500 font-medium">Instalación sin bajas registradas</p>
+                    </div>
+                  )}
+                </div>
               </div>
+
             </div>
           );
         })}
