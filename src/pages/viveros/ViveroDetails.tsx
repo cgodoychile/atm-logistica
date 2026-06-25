@@ -223,9 +223,9 @@ export default function ViveroDetails() {
                 return (
                   <div key={meson.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between hover:bg-slate-50 transition-colors gap-4 border-b border-border/50 last:border-0">
                     <div className="flex items-start gap-4">
-                      <div className="bg-white border border-slate-200 w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 shadow-sm">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Mód</span>
-                        <span className="font-black text-slate-700 leading-tight">{meson.codigoUnico}</span>
+                      <div className="bg-white border border-slate-200 min-w-[3.5rem] px-2 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 shadow-sm">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Mód</span>
+                        <span className="text-sm font-black text-slate-700 leading-none whitespace-nowrap">{meson.codigoUnico}</span>
                       </div>
                       <div>
                         <p className="font-bold text-slate-900 text-lg leading-tight">{meson.nombre}</p>
