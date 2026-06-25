@@ -164,17 +164,18 @@ export default function Usuarios() {
 
       {/* Modal Form */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <Shield className="w-6 h-6 text-primary" /> 
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl border border-slate-200 flex flex-col max-h-[95vh] sm:max-h-[90vh]">
+            <div className="flex justify-between items-center p-5 sm:p-6 border-b border-slate-100 shrink-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-primary" /> 
                 {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
               </h2>
-              <button onClick={resetForm} className="text-slate-400 hover:text-slate-600 font-medium text-sm">Cerrar</button>
+              <button type="button" onClick={resetForm} className="text-slate-400 hover:text-slate-600 font-medium text-sm">Cerrar</button>
             </div>
             
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="flex flex-col overflow-hidden min-h-0 flex-1">
+            <div className="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-bold text-slate-700 mb-1">Nombre Completo</label>
@@ -276,22 +277,22 @@ export default function Usuarios() {
                 </label>
               </div>
             </div>
+            </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+            <div className="flex justify-end gap-3 p-5 sm:p-6 border-t border-slate-100 bg-slate-50 shrink-0 rounded-b-2xl">
               <button 
                 type="button" 
                 onClick={resetForm} 
-                className="px-6 py-2.5 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+                className="px-6 py-2 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="px-6 py-2.5 bg-primary text-white rounded-lg font-bold hover:bg-primary/90 transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50"
+                className="px-6 py-2 rounded-lg font-bold bg-primary text-white hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50"
               >
-                <CheckSquare className="w-5 h-5" /> 
-                {isSubmitting ? 'Guardando...' : 'Guardar Usuario'}
+                {isSubmitting ? 'Guardando...' : editingId ? 'Actualizar Usuario' : 'Guardar Usuario'}
               </button>
             </div>
           </form>
