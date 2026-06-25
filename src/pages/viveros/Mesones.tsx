@@ -216,7 +216,13 @@ export default function Mesones() {
         <div className="text-slate-900 animate-pulse">Cargando mesones...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mesones.map(meson => {
+          {[...mesones].sort((a, b) => {
+            const viveroA = viveros.find(v => v.id === a.idVivero)?.nombre || '';
+            const viveroB = viveros.find(v => v.id === b.idVivero)?.nombre || '';
+            const cmp = viveroA.localeCompare(viveroB);
+            if (cmp !== 0) return cmp;
+            return (a.codigoUnico || a.nombre).localeCompare((b.codigoUnico || b.nombre), undefined, { numeric: true });
+          }).map(meson => {
             const bandejasDelMeson = bandejas.filter(b => String(b.idMeson) === String(meson.id));
             const lotesUnicos = Array.from(new Set(bandejasDelMeson.map(b => b.idLote))).filter(Boolean);
             const lotesInfo = lotesUnicos.map(idLote => {
