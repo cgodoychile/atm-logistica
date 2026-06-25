@@ -625,8 +625,15 @@ export const viveroService = {
     const currentMonthStr = new Date().toISOString().substring(0, 7);
     const currentMeta = metas.slice().reverse().find((m: Meta) => m.mes === currentMonthStr) || { cantidadObjetivo: 0 };
 
+    let bandejasDelMes = 0;
+    bandejas.forEach((b: Bandeja) => {
+      if (b.fechaIngreso && b.fechaIngreso.startsWith(currentMonthStr)) {
+        bandejasDelMes++;
+      }
+    });
+
     return {
-      produccion: { sembradas, vivas, muertas, supervivencia },
+      produccion: { sembradas, vivas, muertas, supervivencia, bandejasDelMes },
       operacion: {
         viveros: viveros.length,
         mesonesOcupados: mesones.length,

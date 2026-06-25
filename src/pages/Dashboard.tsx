@@ -1,4 +1,4 @@
-import { TrendingUp, CheckCircle2, Trees, Factory, Target } from "lucide-react";
+import { TrendingUp, CheckCircle2, Trees, Factory, Target, Boxes } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEffect, useState } from 'react';
 import { viveroService, type Meta } from '../lib/api/viveroService';
@@ -123,7 +123,7 @@ export default function Dashboard() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {/* Meta Cumplimiento */}
         <div className="bg-surface border border-border p-5 rounded-2xl flex flex-col justify-between shadow-[0_4px_20px_rgba(150,190,31,0.05)]">
           <div className="flex justify-between items-start">
@@ -198,6 +198,22 @@ export default function Dashboard() {
           </div>
           <p className="text-sm text-orange-600 mt-4 flex items-center gap-1 font-medium">
             {stats.operacion.mesonesOcupados} módulos habilitados
+          </p>
+        </div>
+
+        {/* Bandejas Creadas (Mes) */}
+        <div className="bg-surface border border-border p-5 rounded-2xl flex flex-col justify-between">
+          <div className="flex justify-between items-start">
+            <div>
+              <p className="text-slate-500 font-medium text-sm">Bandejas del Mes</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-1">{stats.produccion.bandejasDelMes}</h2>
+            </div>
+            <div className="p-3 bg-purple-500/10 text-purple-600 rounded-xl">
+              <Boxes className="w-5 h-5" />
+            </div>
+          </div>
+          <p className="text-sm text-purple-600 mt-4 flex items-center gap-1 font-medium">
+            Total histórico: {stats.operacion.bandejasActivas}
           </p>
         </div>
       </div>
