@@ -86,9 +86,11 @@ export default function Movimientos() {
         </button>
       </header>
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">Registrar Nuevo Traslado</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">Registrar Nuevo Traslado</h2>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
@@ -99,7 +101,7 @@ export default function Movimientos() {
                   type="date" 
                   value={fecha}
                   onChange={e => setFecha(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
 
@@ -109,7 +111,7 @@ export default function Movimientos() {
                   required
                   value={idBandeja}
                   onChange={e => setIdBandeja(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">Seleccione bandeja...</option>
                   {bandejas.map(b => (
@@ -131,7 +133,7 @@ export default function Movimientos() {
                   required
                   value={haciaMeson}
                   onChange={e => setHaciaMeson(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">Seleccione destino...</option>
                   {mesones.filter(m => m.id !== currentMeson?.id).map(m => (
@@ -145,19 +147,20 @@ export default function Movimientos() {
               <button 
                 type="button" 
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                className="px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
                 {isSubmitting ? 'Guardando...' : 'Registrar Movimiento'}
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 

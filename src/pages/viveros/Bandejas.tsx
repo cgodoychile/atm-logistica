@@ -153,12 +153,14 @@ export default function Bandejas() {
         </button>
       </header>
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">
             {editingId ? 'Editar Bandeja' : 'Registrar Nueva Bandeja'}
           </h2>
-          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Código Bandeja (Ej: B001)</label>
@@ -167,7 +169,7 @@ export default function Bandejas() {
                 type="text" 
                 value={codigoBandeja}
                 onChange={e => setCodigoBandeja(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono uppercase"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono uppercase"
               />
             </div>
 
@@ -177,7 +179,7 @@ export default function Bandejas() {
                 required
                 value={idLote}
                 onChange={e => setIdLote(e.target.value)}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="">Seleccione lote...</option>
                 {lotes.map(l => {
@@ -199,7 +201,7 @@ export default function Bandejas() {
                   required
                   value={idMeson}
                   onChange={e => setIdMeson(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">Seleccione mesón...</option>
                   {mesones.map(m => (
@@ -219,7 +221,7 @@ export default function Bandejas() {
                   setCavidades(val);
                   if (plantasActuales > val) setPlantasActuales(val);
                 }}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value={50}>50 cavidades</option>
                 <option value={72}>72 cavidades</option>
@@ -235,7 +237,7 @@ export default function Bandejas() {
                 max={cavidades}
                 value={plantasActuales || ''}
                 onChange={e => setPlantasActuales(Number(e.target.value))}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -245,7 +247,7 @@ export default function Bandejas() {
                 required
                 value={etapa}
                 onChange={e => setEtapa(e.target.value)}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="En proceso">En proceso</option>
                 <option value="Enraizamiento">Enraizamiento</option>
@@ -261,27 +263,28 @@ export default function Bandejas() {
                 type="date" 
                 value={fechaIngreso}
                 onChange={e => setFechaIngreso(e.target.value)}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="md:col-span-full flex justify-end gap-2 mt-2">
+            <div className="md:col-span-full flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
               <button 
                 type="button" 
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                className="px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
                 {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Bandeja')}
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 

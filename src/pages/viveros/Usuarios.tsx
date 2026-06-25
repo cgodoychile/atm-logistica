@@ -162,16 +162,18 @@ export default function Usuarios() {
         </span>
       </button>
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm mb-8 animate-fade-in">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-primary" /> 
-              {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
-            </h2>
-            <button onClick={resetForm} className="text-slate-400 hover:text-slate-600 font-medium text-sm">Cancelar</button>
-          </div>
-          
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <Shield className="w-6 h-6 text-primary" /> 
+                {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
+              </h2>
+              <button onClick={resetForm} className="text-slate-400 hover:text-slate-600 font-medium text-sm">Cerrar</button>
+            </div>
+            
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
@@ -275,7 +277,7 @@ export default function Usuarios() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
               <button 
                 type="button" 
                 onClick={resetForm} 
@@ -293,6 +295,7 @@ export default function Usuarios() {
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 

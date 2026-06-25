@@ -72,12 +72,14 @@ export default function Mortalidad() {
         </button>
       </header>
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-red-200 p-6 rounded-2xl mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-red-500" /> Registrar Nueva Baja
-          </h2>
-          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <AlertTriangle className="w-6 h-6 text-red-500" /> Registrar Nueva Baja
+            </h2>
+            <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Fecha de Detección</label>
@@ -146,23 +148,24 @@ export default function Mortalidad() {
               />
             </div>
 
-            <div className="md:col-span-full flex justify-end gap-2 mt-4 pt-4 border-t border-slate-200">
+            <div className="md:col-span-full flex justify-end gap-3 mt-4 pt-4 border-t border-slate-200">
               <button 
                 type="button" 
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="disabled:opacity-50 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors shadow-sm"
+                className="px-6 py-2.5 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition-colors shadow-sm disabled:opacity-50"
               >
                 {isSubmitting ? 'Guardando...' : 'Registrar Baja'}
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 

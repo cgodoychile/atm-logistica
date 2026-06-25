@@ -146,9 +146,11 @@ export default function Lotes() {
         </button>
       )}
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">
             {editingId ? 'Editar Lote' : 'Ingresar Nuevo Lote'}
           </h2>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -162,7 +164,7 @@ export default function Lotes() {
                     type="text" 
                     value={numeroLote}
                     onChange={e => setNumeroLote(e.target.value)}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
                   />
                 </div>
                 <div className="col-span-1">
@@ -173,7 +175,7 @@ export default function Lotes() {
                     value={ano}
                     maxLength={4}
                     onChange={e => setAno(e.target.value.replace(/\D/g, ''))}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
                   />
                 </div>
                 <div className="col-span-1">
@@ -184,7 +186,7 @@ export default function Lotes() {
                     value={semana}
                     maxLength={2}
                     onChange={e => setSemana(e.target.value.replace(/\D/g, ''))}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono"
                     placeholder="Ej. 15"
                   />
                 </div>
@@ -197,7 +199,7 @@ export default function Lotes() {
                   type="date" 
                   value={fechaSiembra}
                   onChange={e => setFechaSiembra(e.target.value)}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -215,7 +217,7 @@ export default function Lotes() {
                       setIdEspecie(e.target.value);
                     }
                   }}
-                  className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 >
                   <option value="">Seleccione especie...</option>
                   {especies.map(v => (
@@ -234,7 +236,7 @@ export default function Lotes() {
                     min="1"
                     value={cantidadInicial || ''}
                     onChange={e => setCantidadInicial(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                   />
                 </div>
                 <div>
@@ -243,7 +245,7 @@ export default function Lotes() {
                     type="text" 
                     value={observaciones}
                     onChange={e => setObservaciones(e.target.value)}
-                    className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -253,19 +255,20 @@ export default function Lotes() {
               <button 
                 type="button" 
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="disabled:opacity-50 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
+                className="px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
               >
                 {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Registrar Lote')}
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 
