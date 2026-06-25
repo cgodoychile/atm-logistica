@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Plus, MapPin, User, CheckCircle, XCircle, Edit, Trash2, ArrowRight } from 'lucide-react';
+import { Plus, MapPin, User, CheckCircle, XCircle, Edit, Trash2, ArrowRight, Leaf } from 'lucide-react';
 import { viveroService, type Vivero } from '../../lib/api/viveroService';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import InfoButton from '../../components/InfoButton';
 
 export default function ViverosList() {
   const [viveros, setViveros] = useState<Vivero[]>([]);
+  const [bandejas, setBandejas] = useState<any[]>([]);
+  const [lotes, setLotes] = useState<any[]>([]);
+  const [especies, setEspecies] = useState<any[]>([]);
+  const [mortalidad, setMortalidad] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -23,12 +28,26 @@ export default function ViverosList() {
     loadViveros();
   }, []);
 
-  const loadViveros = () => {
+  const loadViveros = async () => {
     setLoading(true);
-    viveroService.getViveros().then(data => {
-      setViveros(data);
+    try {
+      const [vivData, banData, lotData, espData, mortData] = await Promise.all([
+        viveroService.getViveros(),
+        viveroService.getBandejas(),
+        viveroService.getLotes(),
+        viveroService.getEspecies(),
+        viveroService.getMortalidad()
+      ]);
+      setViveros(vivData);
+      setBandejas(banData);
+      setLotes(lotData);
+      setEspecies(espData);
+      setMortalidad(mortData);
+    } catch (e) {
+      console.error(e);
+    } finally {
       setLoading(false);
-    });
+    }
   };
 
   const openForm = (vivero?: Vivero) => {
@@ -86,8 +105,14 @@ export default function ViverosList() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Invernaderos y Mesones</h1>
-          <p className="text-slate-500 mt-1">Gestión de invernaderos, su capacidad y distribución.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Invernaderos y Mesones
+            <InfoButton 
+              title="Módulo Invernaderos" 
+              description="Este módulo sirve para administrar las instalaciones principales de tu vivero.\n\n• Crea y edita invernaderos y mesones.\n• Visualiza la capacidad total vs. uso real.\n• Accede a la ficha analítica de cada invernadero para ver estadísticas locales.\n• Revisa en la parte superior el KPI Global de todas las plantas vivas y muertas del sistema." 
+            />
+          </h1>
+          <p className="text-slate-500 mt-1">Gestión global de capacidad, inventario y mortalidad.</p>
         </div>
       </header>
 
@@ -167,9 +192,60 @@ export default function ViverosList() {
       )}
 
       {loading ? (
-        <div className="text-slate-900 animate-pulse">Cargando invernaderos...</div>
+        <div className="text-slate-900 animate-pulse">Cargando invernaderos e indicadores...</div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="space-y-8">
+          {/* Global KPIs by Species */}
+          <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-border bg-slate-50">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Leaf className="w-5 h-5 text-emerald-500" /> Inventario Global y Mortalidad (Todas las instalaciones)
+              </h3>
+            </div>
+            <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+              {(() => {
+                const inv: Record<string, number> = {};
+                const mort: Record<string, number> = {};
+                
+                bandejas.forEach(b => {
+                  const lote = lotes.find(l => l.id === b.idLote);
+                  const esp = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+                  const name = esp ? esp.nombre : 'Desconocida';
+                  inv[name] = (inv[name] || 0) + Number(b.plantasActuales || 0);
+                });
+
+                mortalidad.forEach(m => {
+                  const b = bandejas.find(ban => ban.id === m.idBandeja);
+                  if (b) {
+                    const lote = lotes.find(l => l.id === b.idLote);
+                    const esp = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+                    const name = esp ? esp.nombre : 'Desconocida';
+                    mort[name] = (mort[name] || 0) + Number(m.cantidad || 0);
+                  }
+                });
+
+                const allSpecies = Array.from(new Set([...Object.keys(inv), ...Object.keys(mort)]));
+                
+                if (allSpecies.length === 0) {
+                  return <div className="col-span-full text-slate-500 italic">No hay inventario registrado.</div>;
+                }
+
+                return allSpecies.map(nombre => (
+                  <div key={nombre} className="bg-white border border-slate-100 p-4 rounded-xl shadow-sm">
+                    <p className="text-xs font-bold text-slate-500 mb-1">{nombre}</p>
+                    <p className="text-2xl font-black text-slate-900 leading-none">{new Intl.NumberFormat('es-CL').format(inv[nombre] || 0)}</p>
+                    <p className="text-[10px] text-emerald-600 font-bold mb-2">plantas vivas totales</p>
+                    <div className="pt-2 border-t border-slate-100">
+                      <p className="text-sm font-bold text-red-500 leading-none">{new Intl.NumberFormat('es-CL').format(mort[nombre] || 0)}</p>
+                      <p className="text-[10px] text-red-400 font-bold">bajas globales</p>
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {viveros.map(vivero => (
             <div key={vivero.id} className="bg-surface border border-border rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
               {/* Premium faded background image */}
@@ -243,6 +319,7 @@ export default function ViverosList() {
                No hay invernaderos registrados.
              </div>
           )}
+          </div>
         </div>
       )}
     </div>

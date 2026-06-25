@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Leaf, Plus, CheckCircle, XCircle, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Especie } from '../../lib/api/viveroService';
+import InfoButton from '../../components/InfoButton';
 
 export default function Especies() {
   const [especies, setEspecies] = useState<Especie[]>([]);
@@ -93,7 +94,13 @@ export default function Especies() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Catálogo de Especies</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Catálogo de Especies
+            <InfoButton 
+              title="Módulo de Especies" 
+              description="Este es el catálogo base de botánica de tu sistema.\n\n• Cada especie necesita un nombre y se le asigna automáticamente una Sigla única de 4 letras (ej: EUCA).\n• Esta sigla se usa para generar los códigos de trazabilidad de los Lotes (ej: L1-EUCA-24-S10).\n• Cuidado al borrar especies, podría afectar Lotes históricos." 
+            />
+          </h1>
           <p className="text-slate-500 mt-1">Gestión de especies (e.g. Eucaliptus) y sus siglas únicas.</p>
         </div>
         <button 

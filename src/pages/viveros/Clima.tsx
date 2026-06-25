@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Thermometer, ThermometerSun, Droplets, Wind, Plus, CloudRain, Sun, Cloud, Snowflake, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Clima, type Vivero } from '../../lib/api/viveroService';
+import InfoButton from '../../components/InfoButton';
 
 export default function ClimaModule() {
   const [registros, setRegistros] = useState<Clima[]>([]);
@@ -153,7 +154,13 @@ export default function ClimaModule() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Clima y Ambiente</h1>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            Clima y Ambiente
+            <InfoButton 
+              title="Módulo Clima y Ambiente" 
+              description="Lleva el registro diario o periódico del ambiente dentro de tus invernaderos.\n\n• Debes seleccionar a qué invernadero corresponde la lectura.\n• Ingresa T° Máxima, Mínima y Humedad Relativa.\n• Los KPIs superiores calculan promedios automáticos basados en tus registros." 
+            />
+          </h1>
           <p className="text-slate-500 mt-1 font-medium">Monitorea y registra las condiciones climáticas de tus invernaderos.</p>
         </div>
         <button 

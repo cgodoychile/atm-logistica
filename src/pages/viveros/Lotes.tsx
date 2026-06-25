@@ -4,6 +4,7 @@ import { Plus, Boxes, Leaf, Calendar, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Lote, type Especie } from '../../lib/api/viveroService';
 import { useAuth } from '../../contexts/AuthContext';
+import InfoButton from '../../components/InfoButton';
 
 export default function Lotes() {
   const navigate = useNavigate();
@@ -128,7 +129,13 @@ export default function Lotes() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de Lotes</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Gestión de Lotes
+            <InfoButton 
+              title="Gestión de Lotes" 
+              description="Un Lote representa una siembra específica de una especie en una semana determinada.\n\nAquí registras:\n• La especie sembrada.\n• La semana y año de siembra.\n• La cantidad inicial de semillas plantadas.\n\nCada bandeja que nazca de esta siembra compartirá la Trazabilidad Base de este Lote." 
+            />
+          </h1>
           <p className="text-slate-500 mt-1">Control de siembra y parámetros para trazabilidad.</p>
         </div>
       </header>

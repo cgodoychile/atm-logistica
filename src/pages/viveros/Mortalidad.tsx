@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Mortalidad, type Bandeja, type Meson, type Vivero, type Lote, type Especie } from '../../lib/api/viveroService';
+import InfoButton from '../../components/InfoButton';
 
 export default function Mortalidad() {
   const [mortalidadList, setMortalidadList] = useState<Mortalidad[]>([]);
@@ -103,7 +104,13 @@ export default function Mortalidad() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Control de Mortalidad</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Control de Mortalidad
+            <InfoButton 
+              title="Módulo de Mortalidad" 
+              description="Aquí se registran todas las bajas o pérdidas de plantas.\n\n• Debes buscar la bandeja afectada usando los filtros de Invernadero y Mesón.\n• Selecciona la causa de muerte para mantener el diagnóstico estadístico.\n• Al guardar, se restará automáticamente esa cantidad del stock de Plantas Vivas de esa bandeja." 
+            />
+          </h1>
           <p className="text-slate-500 mt-1">Registro de bajas y diagnóstico de causas.</p>
         </div>
         <button 

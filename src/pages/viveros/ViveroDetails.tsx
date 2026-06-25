@@ -112,13 +112,25 @@ export default function ViveroDetails() {
   const totalSembradas = totalPlantasActuales + totalMuertes; // Aproximación
   const mortalidadPorcentaje = totalSembradas > 0 ? ((totalMuertes / totalSembradas) * 100).toFixed(1) : "0";
 
-  // Inventario por Variedad/Especie
+  // Inventario y Mortalidad por Variedad/Especie
   const inventarioVariedades: Record<string, number> = {};
+  const mortalidadVariedades: Record<string, number> = {};
+  
   bandejas.forEach(b => {
     const lote = lotes.find(l => l.id === b.idLote);
     const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
     const nombreEspecie = especie ? especie.nombre : 'Desconocida';
     inventarioVariedades[nombreEspecie] = (inventarioVariedades[nombreEspecie] || 0) + Number(b.plantasActuales || 0);
+  });
+
+  mortalidad.forEach(m => {
+    const b = bandejas.find(ban => ban.id === m.idBandeja);
+    if (b) {
+      const lote = lotes.find(l => l.id === b.idLote);
+      const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+      const nombreEspecie = especie ? especie.nombre : 'Desconocida';
+      mortalidadVariedades[nombreEspecie] = (mortalidadVariedades[nombreEspecie] || 0) + Number(m.cantidad || 0);
+    }
   });
 
   // Iconos por manejo
@@ -188,8 +200,12 @@ export default function ViveroDetails() {
               {Object.entries(inventarioVariedades).map(([nombre, cantidad]) => (
                 <div key={nombre} className="bg-white border border-slate-100 p-4 rounded-xl shadow-sm">
                   <p className="text-xs font-bold text-slate-500 mb-1">{nombre}</p>
-                  <p className="text-2xl font-black text-slate-900">{new Intl.NumberFormat('es-CL').format(cantidad)}</p>
-                  <p className="text-[10px] text-slate-400 font-medium">plantas vivas</p>
+                  <p className="text-2xl font-black text-slate-900 leading-none">{new Intl.NumberFormat('es-CL').format(cantidad)}</p>
+                  <p className="text-[10px] text-emerald-600 font-bold mb-2">plantas vivas</p>
+                  <div className="pt-2 border-t border-slate-100">
+                    <p className="text-sm font-bold text-red-500 leading-none">{new Intl.NumberFormat('es-CL').format(mortalidadVariedades[nombre] || 0)}</p>
+                    <p className="text-[10px] text-red-400 font-bold">bajas (mortalidad)</p>
+                  </div>
                 </div>
               ))}
               {Object.keys(inventarioVariedades).length === 0 && (

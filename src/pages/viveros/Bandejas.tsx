@@ -3,6 +3,7 @@ import { Plus, Grid3X3, Edit, Trash2, ArrowLeft } from 'lucide-react';
 import { viveroService, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import InfoButton from '../../components/InfoButton';
 
 export default function Bandejas() {
   const [searchParams] = useSearchParams();
@@ -149,8 +150,12 @@ export default function Bandejas() {
               <ArrowLeft className="w-4 h-4" /> Volver
             </button>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
             {mesonActual ? `Bandejas de ${mesonActual.nombre}` : 'Todas las Bandejas'}
+            <InfoButton 
+              title="Módulo Bandejas" 
+              description="Las bandejas son la unidad mínima rastreable de tu vivero.\n\n• Cada bandeja pertenece obligatoriamente a un Mesón y proviene de un Lote de siembra.\n• A cada bandeja se le asigna un código único (Ej: BND-001) para el código de barras.\n• Su stock de 'Plantas Actuales' disminuye automáticamente cuando registras Mortalidad." 
+            />
           </h1>
           <p className="text-slate-500 mt-1">Gestión individual de bandejas sembradas.</p>
         </div>

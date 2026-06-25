@@ -4,6 +4,7 @@ import { viveroService, type Meson, type Vivero } from '../../lib/api/viveroServ
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import InfoButton from '../../components/InfoButton';
 
 export default function Mesones() {
   const [searchParams] = useSearchParams();
@@ -16,6 +17,7 @@ export default function Mesones() {
   const [bandejas, setBandejas] = useState<any[]>([]);
   const [lotes, setLotes] = useState<any[]>([]);
   const [especies, setEspecies] = useState<any[]>([]);
+  const [mortalidad, setMortalidad] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -33,18 +35,20 @@ export default function Mesones() {
 
   const loadData = async () => {
     setLoading(true);
-    const [mesonesData, viverosData, bandejasData, lotesData, especiesData] = await Promise.all([
+    const [mesonesData, viverosData, bandejasData, lotesData, especiesData, mortData] = await Promise.all([
       viveroService.getMesones(idViveroParam || undefined),
       viveroService.getViveros(),
       viveroService.getBandejas(),
       viveroService.getLotes(),
-      viveroService.getEspecies()
+      viveroService.getEspecies(),
+      viveroService.getMortalidad()
     ]);
     setMesones(mesonesData);
     setViveros(viverosData);
     setBandejas(bandejasData);
     setLotes(lotesData);
     setEspecies(especiesData);
+    setMortalidad(mortData);
     if (idViveroParam && !idVivero) {
       setIdVivero(idViveroParam);
     }
@@ -111,7 +115,13 @@ export default function Mesones() {
     <div className="space-y-6">
       <header className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de Mesones</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Gestión de Mesones
+            <InfoButton 
+              title="Módulo Mesones" 
+              description="Los mesones son las mesas o plataformas dentro de los invernaderos donde colocas las bandejas.\n\n• Deben asignarse a un invernadero específico.\n• Tienen una capacidad máxima de bandejas para medir ocupación.\n• Se muestra el total de plantas vivas y el historial de bajas directamente sobre las bandejas apoyadas en este mesón." 
+            />
+          </h1>
           <p className="text-slate-500 mt-1">
             {idViveroParam 
               ? `Mesones del vivero seleccionado` 
@@ -233,6 +243,12 @@ export default function Mesones() {
                 especie: especie?.nombre || 'Desc.'
               };
             });
+            
+            // Cálculos de Vivas y Muertas
+            const plantasVivas = bandejasDelMeson.reduce((acc, b) => acc + Number(b.plantasActuales || 0), 0);
+            const bandejasIds = bandejasDelMeson.map(b => String(b.id));
+            const muertasDelMeson = mortalidad.filter(m => bandejasIds.includes(String(m.idBandeja)));
+            const plantasMuertas = muertasDelMeson.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
 
             return (
               <div key={meson.id} className="bg-surface border border-border p-6 rounded-2xl flex flex-col shadow-sm hover:shadow-md transition-shadow">
@@ -267,6 +283,17 @@ export default function Mesones() {
                   <div className="flex items-center gap-3 text-slate-600">
                     <Boxes className="w-4 h-4 text-slate-400" />
                     <span className="text-sm">Ocupación: <strong>{bandejasDelMeson.length}</strong> bandejas</span>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="bg-emerald-50 border border-emerald-100 p-2 rounded-lg text-center">
+                      <p className="text-xl font-black text-emerald-600 leading-none">{new Intl.NumberFormat('es-CL').format(plantasVivas)}</p>
+                      <p className="text-[10px] font-bold text-emerald-800 uppercase mt-1 tracking-wider">Vivas</p>
+                    </div>
+                    <div className="bg-red-50 border border-red-100 p-2 rounded-lg text-center">
+                      <p className="text-xl font-black text-red-500 leading-none">{new Intl.NumberFormat('es-CL').format(plantasMuertas)}</p>
+                      <p className="text-[10px] font-bold text-red-800 uppercase mt-1 tracking-wider">Bajas</p>
+                    </div>
                   </div>
 
                   {!idViveroParam && (
