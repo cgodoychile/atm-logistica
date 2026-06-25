@@ -118,13 +118,14 @@ export interface Meta {
 
 export interface Clima {
   id: string;
-  idVivero: string;
   fecha: string;
-  hora: string;
-  temperatura: number;
+  idVivero: string;
+  tempMin: number;
+  tempMax: number;
   humedad: number;
-  luminosidad: number;
-  co2: number;
+  condicion: string;
+  riegoMinutos: number;
+  estadoCortinas: string;
   observaciones: string;
 }
 
@@ -540,6 +541,20 @@ export const viveroService = {
     if (cacheData) { if (!cacheData.clima) cacheData.clima = []; cacheData.clima.push(obj); }
     viveroService.hydrate();
     return obj;
+  },
+  actualizarClima: async (id: string, data: Partial<Clima>): Promise<Clima> => {
+    await fetchGAS('UPDATE_CLIMA', { id, ...data });
+    if (cacheData && cacheData.clima) {
+      const idx = cacheData.clima.findIndex((x: any) => x.id === id);
+      if (idx >= 0) cacheData.clima[idx] = { ...cacheData.clima[idx], ...data };
+    }
+    viveroService.hydrate();
+    return { id, ...data } as Clima;
+  },
+  eliminarClima: async (id: string): Promise<void> => {
+    await fetchGAS('DELETE_CLIMA', { id });
+    if (cacheData && cacheData.clima) cacheData.clima = cacheData.clima.filter((x: any) => x.id !== id);
+    viveroService.hydrate();
   },
 
   crearAplicacion: async (data: Omit<Aplicacion, 'id'>): Promise<Aplicacion> => {

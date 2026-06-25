@@ -21,6 +21,7 @@ const DATABASE_SCHEMA = {
   "MOVIMIENTOS": ["ID_MOVIMIENTO", "FECHA", "ID_BANDEJA", "DESDE_MESON", "HACIA_MESON", "USUARIO"],
   "MORTALIDAD": ["ID_MORTALIDAD", "FECHA", "ID_BANDEJA", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
   "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"],
+  "CLIMA": ["ID_CLIMA", "FECHA", "ID_VIVERO", "TEMP_MIN", "TEMP_MAX", "HUMEDAD", "CONDICION", "RIEGO_MINUTOS", "ESTADO_CORTINAS", "OBSERVACIONES"],
   "AUDITORIA": ["ID_LOG", "FECHA", "USUARIO", "ACCION", "MODULO", "DETALLE"]
 };
 
@@ -119,6 +120,7 @@ function doPost(e) {
       case "CREATE_ESPECIE": responseData = createRecord("ESPECIES", payload); break;
       case "CREATE_LOTE": responseData = createRecord("LOTES", payload); break;
       case "CREATE_BANDEJA": responseData = createRecord("BANDEJAS", payload); break;
+      case "CREATE_CLIMA": responseData = createRecord("CLIMA", payload); break;
       
       // REGISTROS (Movimientos, Mortalidad, Crecimiento)
       case "CREATE_MOVIMIENTO": responseData = registrarMovimiento(payload); break;
@@ -132,6 +134,7 @@ function doPost(e) {
       case "UPDATE_ESPECIE": responseData = updateRecord("ESPECIES", payload.id, payload); break;
       case "UPDATE_LOTE": responseData = updateRecord("LOTES", payload.id, payload); break;
       case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
+      case "UPDATE_CLIMA": responseData = updateRecord("CLIMA", payload.id, payload); break;
       
       // DELETE
       case "DELETE_USUARIO": responseData = deleteRecord("USUARIOS", payload.id, payload); break;
@@ -140,6 +143,7 @@ function doPost(e) {
       case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id, payload); break;
       case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id, payload); break;
       case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id, payload); break;
+      case "DELETE_CLIMA": responseData = deleteRecord("CLIMA", payload.id, payload); break;
 
       default:
         throw new Error("Acción no reconocida: " + action);

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Mortalidad, type Bandeja } from '../../lib/api/viveroService';
+import { viveroService, type Mortalidad, type Bandeja, type Meson, type Vivero, type Lote, type Especie } from '../../lib/api/viveroService';
 
 export default function Mortalidad() {
   const [mortalidadList, setMortalidadList] = useState<Mortalidad[]>([]);
@@ -10,7 +10,14 @@ export default function Mortalidad() {
   const [showForm, setShowForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+  const [mesones, setMesones] = useState<Meson[]>([]);
+  const [viveros, setViveros] = useState<Vivero[]>([]);
+  const [lotes, setLotes] = useState<Lote[]>([]);
+  const [especies, setEspecies] = useState<Especie[]>([]);
+  
   // Form state
+  const [idViveroFiltro, setIdViveroFiltro] = useState('');
+  const [idMesonFiltro, setIdMesonFiltro] = useState('');
   const [idBandeja, setIdBandeja] = useState('');
   const [cantidad, setCantidad] = useState<number>(0);
   const [tipoMuerte, setTipoMuerte] = useState('Hongo');
@@ -23,12 +30,20 @@ export default function Mortalidad() {
 
   const loadData = async () => {
     setLoading(true);
-    const [morData, bandejasData] = await Promise.all([
+    const [morData, bandejasData, mData, vData, lData, eData] = await Promise.all([
       viveroService.getMortalidad(),
-      viveroService.getBandejas()
+      viveroService.getBandejas(),
+      viveroService.getMesones(),
+      viveroService.getViveros(),
+      viveroService.getLotes(),
+      viveroService.getEspecies()
     ]);
     setMortalidadList(morData);
     setBandejas(bandejasData);
+    setMesones(mData);
+    setViveros(vData);
+    setLotes(lData);
+    setEspecies(eData);
     setLoading(false);
   };
 
@@ -46,6 +61,8 @@ export default function Mortalidad() {
       });
       toast.success('Baja registrada correctamente');
       setShowForm(false);
+      setIdViveroFiltro('');
+      setIdMesonFiltro('');
       setIdBandeja('');
       setCantidad(0);
       setObservacion('');
@@ -56,6 +73,31 @@ export default function Mortalidad() {
       setIsSubmitting(false);
     }
   };
+
+  const mesonesFiltrados = idViveroFiltro 
+    ? mesones.filter(m => m.idVivero === idViveroFiltro) 
+    : mesones;
+    
+  const bandejasFiltradas = idMesonFiltro
+    ? bandejas.filter(b => b.idMeson === idMesonFiltro)
+    : bandejas;
+
+  const selectedBandeja = bandejas.find(b => b.id === idBandeja);
+  let infoContext = null;
+  if (selectedBandeja) {
+    const lote = lotes.find(l => l.id === selectedBandeja.idLote);
+    const meson = mesones.find(m => m.id === selectedBandeja.idMeson);
+    const vivero = meson ? viveros.find(v => v.id === meson.idVivero) : null;
+    const especie = lote ? especies.find(e => e.id === lote.idEspecie) : null;
+    
+    infoContext = {
+      vivero: vivero ? vivero.nombre : 'Desconocido',
+      meson: meson ? meson.nombre : 'Desconocido',
+      lote: lote ? lote.numeroLote : 'Desconocido',
+      fechaSiembra: lote ? new Date(lote.fechaSiembra).toLocaleDateString() : 'Desconocida',
+      especie: especie ? especie.nombre : 'Desconocida'
+    };
+  }
 
   return (
     <div className="space-y-6">
@@ -93,19 +135,84 @@ export default function Mortalidad() {
             </div>
 
             <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Filtrar por Invernadero</label>
+              <select 
+                value={idViveroFiltro}
+                onChange={e => {
+                  setIdViveroFiltro(e.target.value);
+                  setIdMesonFiltro('');
+                  setIdBandeja('');
+                }}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+              >
+                <option value="">Todos los Invernaderos...</option>
+                {viveros.map(v => (
+                  <option key={v.id} value={v.id}>{v.nombre}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Filtrar por Mesón</label>
+              <select 
+                value={idMesonFiltro}
+                onChange={e => {
+                  setIdMesonFiltro(e.target.value);
+                  setIdBandeja('');
+                }}
+                disabled={!idViveroFiltro}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 disabled:opacity-50"
+              >
+                <option value="">Todos los Mesones...</option>
+                {mesonesFiltrados.map(m => (
+                  <option key={m.id} value={m.id}>{m.nombre}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Bandeja Afectada</label>
               <select 
                 required
                 value={idBandeja}
                 onChange={e => setIdBandeja(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                disabled={!idMesonFiltro}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 disabled:opacity-50"
               >
                 <option value="">Seleccione bandeja...</option>
-                {bandejas.map(b => (
-                  <option key={b.id} value={b.id}>{b.codigoBandeja || b.id} (Vivas: {b.plantasActuales})</option>
-                ))}
+                {bandejasFiltradas.map(b => {
+                  const l = lotes.find(l => l.id === b.idLote);
+                  const esp = l ? especies.find(e => e.id === l.idEspecie) : null;
+                  const label = `${b.codigoBandeja || b.id} - ${esp ? esp.sigla : ''} (Lote ${l ? l.numeroLote : ''}) - Vivas: ${b.plantasActuales}`;
+                  return <option key={b.id} value={b.id}>{label}</option>
+                })}
               </select>
             </div>
+
+            {infoContext && (
+              <div className="md:col-span-2 lg:col-span-3 bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-inner grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Invernadero</p>
+                  <p className="text-sm font-medium text-slate-800">{infoContext.vivero}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Mesón</p>
+                  <p className="text-sm font-medium text-slate-800">{infoContext.meson}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Especie</p>
+                  <p className="text-sm font-medium text-slate-800">{infoContext.especie}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Lote</p>
+                  <p className="text-sm font-medium text-slate-800">{infoContext.lote}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">F. Siembra</p>
+                  <p className="text-sm font-medium text-slate-800">{infoContext.fechaSiembra}</p>
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium text-slate-600 mb-1">Cantidad de Plantas</label>
