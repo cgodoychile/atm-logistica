@@ -69,7 +69,6 @@ export default function Mesones() {
       setIdVivero(targetVivero);
     }
     setShowForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -134,79 +133,82 @@ export default function Mesones() {
         </button>
       )}
 
+      {/* Modal Form */}
       {showForm && (
-        <div className="bg-surface border border-border p-6 rounded-2xl mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900 mb-4">
-            {editingId ? 'Editar Mesón' : 'Crear Nuevo Mesón'}
-          </h2>
-          <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Vivero Asignado</label>
-              <select 
-                required
-                value={idVivero}
-                onChange={e => setIdVivero(e.target.value)}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                disabled={!!idViveroParam && !editingId} // Bloquear si viene predefinido por url y es nuevo
-              >
-                <option value="">Seleccione Invernadero</option>
-                {viveros.map(v => (
-                  <option key={v.id} value={v.id}>{v.nombre}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Nombre del Mesón</label>
-              <input 
-                required
-                type="text" 
-                value={nombre}
-                onChange={e => setNombre(e.target.value)}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                placeholder="Ej. Mesón A-01"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Código Único (Ej: M1)</label>
-              <input 
-                required
-                type="text" 
-                value={codigoUnico}
-                onChange={e => setCodigoUnico(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
-                placeholder="Ej. M1"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-600 mb-1">Capacidad (Bandejas)</label>
-              <input 
-                required
-                type="number" 
-                min="1"
-                value={capacidadBandejas || ''}
-                onChange={e => setCapacidadBandejas(Number(e.target.value))}
-                className="w-full bg-slate-50 border border-border rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                placeholder="Ej. 250"
-              />
-            </div>
-            
-            <div className="md:col-span-3 flex justify-end gap-2 mt-2">
-              <button 
-                type="button" 
-                onClick={() => setShowForm(false)}
-                className="px-4 py-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button 
-                type="submit" 
-                disabled={isSubmitting}
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-              >
-                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Mesón')}
-              </button>
-            </div>
-          </form>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">
+              {editingId ? 'Editar Mesón' : 'Crear Nuevo Mesón'}
+            </h2>
+            <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-1">Vivero Asignado</label>
+                <select 
+                  required
+                  value={idVivero}
+                  onChange={e => setIdVivero(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  disabled={!!idViveroParam && !editingId}
+                >
+                  <option value="">Seleccione Invernadero</option>
+                  {viveros.map(v => (
+                    <option key={v.id} value={v.id}>{v.nombre}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-1">Nombre del Mesón</label>
+                <input 
+                  required
+                  type="text" 
+                  value={nombre}
+                  onChange={e => setNombre(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  placeholder="Ej. Mesón A-01"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-1">Código Único (Ej: M1)</label>
+                <input 
+                  required
+                  type="text" 
+                  value={codigoUnico}
+                  onChange={e => setCodigoUnico(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase font-mono"
+                  placeholder="Ej. M1"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-1">Capacidad (Bandejas)</label>
+                <input 
+                  required
+                  type="number" 
+                  min="1"
+                  value={capacidadBandejas || ''}
+                  onChange={e => setCapacidadBandejas(Number(e.target.value))}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-900 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  placeholder="Ej. 250"
+                />
+              </div>
+              
+              <div className="md:col-span-3 flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
+                <button 
+                  type="button" 
+                  onClick={() => setShowForm(false)}
+                  className="px-6 py-2.5 rounded-lg text-slate-600 font-medium hover:bg-slate-100 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+                >
+                  {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar' : 'Guardar Mesón')}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
