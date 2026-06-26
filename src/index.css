@@ -154,3 +154,16 @@
 .dark .border-border { border-color: #334155 !important; }
 .dark .shadow-sm { box-shadow: none !important; }
 .dark .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5) !important; }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  body, html, #root {
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+}
+

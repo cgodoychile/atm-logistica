@@ -200,7 +200,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-slate-50/50 print:overflow-visible relative">
+      <div className="flex-1 flex flex-col min-w-0 h-screen print:h-auto overflow-hidden bg-slate-50/50 print:overflow-visible relative print:block">
         {/* Desktop & Mobile Header (Top Bar) */}
         <header className="flex items-center justify-between px-4 lg:px-8 py-4 border-b border-border bg-white/80 backdrop-blur-md print:hidden sticky top-0 z-30 shadow-sm">
           <div className="flex items-center gap-3">
@@ -234,8 +234,8 @@ function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 print:p-0 print:overflow-visible">
-          <div className="animate-fade-in pb-20">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 print:p-0 print:overflow-visible print:block">
+          <div className="animate-fade-in pb-20 print:pb-0">
             {children}
           </div>
         </main>

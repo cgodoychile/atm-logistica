@@ -440,9 +440,9 @@ export default function Informes() {
   };
 
   return (
-    <div className="h-full">
+    <div className="h-full print:h-auto print:block print:overflow-visible">
       {activeReport ? (
-        <div className="pb-24">
+        <div className="pb-24 print:pb-0">
           {/* Header de Controles - No se imprime */}
           <div className="flex justify-between items-center mb-6 print:hidden bg-surface p-4 rounded-xl border border-border shadow-sm sticky top-0 z-10">
             <button 
