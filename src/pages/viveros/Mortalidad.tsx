@@ -292,6 +292,7 @@ export default function Mortalidad() {
               <tr>
                 <th className="px-6 py-4">ID Registro</th>
                 <th className="px-6 py-4">Fecha</th>
+                <th className="px-6 py-4">Ubicación / Origen</th>
                 <th className="px-6 py-4">Bandeja</th>
                 <th className="px-6 py-4 text-right">Cantidad</th>
                 <th className="px-6 py-4">Causa</th>
@@ -299,23 +300,44 @@ export default function Mortalidad() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {mortalidadList.map(mor => (
+              {mortalidadList.map(mor => {
+                const bandeja = bandejas.find(b => b.id === (mor as any).idBandeja);
+                const meson = mesones.find(m => m.id === bandeja?.idMeson);
+                const vivero = viveros.find(v => v.id === meson?.idVivero);
+                const lote = lotes.find(l => l.id === bandeja?.idLote);
+                const especie = especies.find(e => e.id === lote?.idEspecie);
+
+                return (
                 <tr key={mor.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-6 py-4 font-mono text-slate-500 text-xs">{mor.id}</td>
                   <td className="px-6 py-4 font-medium text-slate-900">{mor.fecha}</td>
-                  <td className="px-6 py-4 font-mono font-bold text-primary">{(mor as any).idBandeja || (mor as any).idLote}</td>
-                  <td className="px-6 py-4 text-right font-bold text-red-500">{mor.cantidad} bajas</td>
                   <td className="px-6 py-4">
-                    <span className="bg-red-50 text-red-600 px-2 py-1 rounded-md text-xs font-medium border border-red-100">
+                    {vivero ? (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                          {vivero.nombre} <span className="text-slate-400 font-normal">› {meson?.nombre}</span>
+                        </span>
+                        <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-2 py-0.5 rounded-full inline-block w-max">
+                          Lote: {lote?.numeroLote} {especie ? `(${especie.sigla})` : ''}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400 italic">Registro huérfano</span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 font-mono font-bold text-slate-600 text-xs">{(mor as any).idBandeja || (mor as any).idLote}</td>
+                  <td className="px-6 py-4 text-right font-black text-red-500">{mor.cantidad} bajas</td>
+                  <td className="px-6 py-4">
+                    <span className="bg-red-50 text-red-600 px-2 py-1 rounded-md text-xs font-bold border border-red-100">
                       {mor.tipoMuerte}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-slate-500 text-xs">{mor.observacion || '-'}</td>
+                  <td className="px-6 py-4 text-slate-500 text-xs max-w-xs truncate" title={mor.observacion || ''}>{mor.observacion || '-'}</td>
                 </tr>
-              ))}
+              )})}
               {mortalidadList.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-slate-500">
                     No hay registros de mortalidad.
                   </td>
                 </tr>
