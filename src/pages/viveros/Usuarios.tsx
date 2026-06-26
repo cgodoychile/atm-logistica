@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Shield, Plus, Edit, Trash2, Key, CheckSquare, Settings } from 'lucide-react';
+import { Shield, Plus, Edit, Trash2, Key, Settings } from 'lucide-react';
 import { viveroService, type Usuario } from '../../lib/api/viveroService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';

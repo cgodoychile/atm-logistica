@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { BarChart2, PieChart, Activity, Printer, ArrowLeft, Trees, Leaf, Skull, AlertTriangle, CheckCircle } from 'lucide-react';
 import { viveroService, type Vivero, type Meson, type Lote, type Bandeja, type Especie, type Mortalidad } from '../../lib/api/viveroService';
 
@@ -282,7 +282,7 @@ export default function Informes() {
           
           // Agrupar sobrevivencia mensual (estimada por fecha de siembra de bandejas)
           bandejasVivero.forEach(b => {
-             const mesAnio = new Date(b.fechaSiembra || new Date()).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+             const mesAnio = new Date((b as any).fechaSiembra || new Date()).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
              if (!mesesAgrupados[mesAnio]) mesesAgrupados[mesAnio] = { vivas: 0, muertas: 0 };
              mesesAgrupados[mesAnio].vivas += (b.plantasActuales || 0);
           });
@@ -313,7 +313,7 @@ export default function Informes() {
             <div key={vivero.id} className="min-h-screen print:min-h-0 print:h-auto p-8 md:p-12 bg-white print:bg-white print:break-before-page border border-border print:border-none print:shadow-none mb-8 rounded-3xl shadow-sm print:overflow-visible">
               <ReportHeader 
                 titulo={`Reporte Analítico: ${vivero.nombre}`} 
-                subtitle={`Módulo ${index + 1} de ${viveros.length} | Capacidad: ${vivero.capacidadMaxima?.toLocaleString() || 'N/A'}`} 
+                subtitle={`Módulo ${index + 1} de ${viveros.length} | Capacidad: ${(vivero as any).capacidadMaxima?.toLocaleString() || 'N/A'}`} 
               />
               
               <div className="bg-slate-50 border-l-4 border-primary p-6 rounded-r-xl mb-12 shadow-sm">
