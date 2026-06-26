@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { BarChart2, PieChart, Activity, Printer, ArrowLeft, Trees, Leaf, Skull, AlertTriangle, CheckCircle } from 'lucide-react';
 import { viveroService, type Vivero, type Meson, type Lote, type Bandeja, type Especie, type Mortalidad } from '../../lib/api/viveroService';
 
@@ -40,7 +40,7 @@ export default function Informes() {
     <div className="space-y-6 print:hidden">
       <header className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Informes y Reportes Premium</h1>
-        <p className="text-slate-500 mt-1">Análisis detallado, estadísticas en tiempo real y exportación PDF.</p>
+        <p className="text-slate-500 mt-1">AnÃ¡lisis detallado, estadÃ­sticas en tiempo real y exportaciÃ³n PDF.</p>
       </header>
 
       {loading ? (
@@ -63,7 +63,7 @@ export default function Informes() {
               <PieChart className="w-8 h-8 text-red-500" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-2">Reporte de Mortalidad</h3>
-            <p className="text-sm text-slate-500 mb-6 flex-1">Análisis de causas de bajas, especies más afectadas y tasas de pérdida.</p>
+            <p className="text-sm text-slate-500 mb-6 flex-1">AnÃ¡lisis de causas de bajas, especies mÃ¡s afectadas y tasas de pÃ©rdida.</p>
             <div className="text-red-500 font-bold text-sm flex items-center gap-2">Ver Informe Completo <ArrowLeft className="w-4 h-4 rotate-180" /></div>
           </div>
 
@@ -73,7 +73,7 @@ export default function Informes() {
               <Activity className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Consolidado Ejecutivo</h3>
-            <p className="text-sm text-slate-400 mb-6 flex-1">Resumen general de KPIs, ocupación y métricas clave de la empresa.</p>
+            <p className="text-sm text-slate-400 mb-6 flex-1">Resumen general de KPIs, ocupaciÃ³n y mÃ©tricas clave de la empresa.</p>
             <div className="text-white font-bold text-sm flex items-center gap-2">Generar PDF <ArrowLeft className="w-4 h-4 rotate-180" /></div>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function Informes() {
             <p className="text-4xl font-black text-slate-900 mt-2">{totalCapacidad.toLocaleString()}</p>
           </div>
           <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 text-center">
-            <p className="text-sm font-bold text-slate-500 uppercase">Ocupación (Rendimiento)</p>
+            <p className="text-sm font-bold text-slate-500 uppercase">OcupaciÃ³n (Rendimiento)</p>
             <p className="text-4xl font-black text-secondary mt-2">{ocupacionGlobal}%</p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function Informes() {
 
         {/* Desglose por Vivero */}
         <div className="mt-8">
-          <h3 className="text-lg font-bold text-slate-900 border-b border-border pb-2 mb-4 flex items-center gap-2"><Trees className="w-5 h-5 text-primary"/> Distribución por Vivero</h3>
+          <h3 className="text-lg font-bold text-slate-900 border-b border-border pb-2 mb-4 flex items-center gap-2"><Trees className="w-5 h-5 text-primary"/> DistribuciÃ³n por Vivero</h3>
           <div className="grid grid-cols-2 gap-4">
             {viveros.map(v => {
               const mesonesVivero = mesones.filter(m => m.idVivero === v.id).map(m => m.id);
@@ -144,7 +144,7 @@ export default function Informes() {
               return (
                 <div key={v.id} className="border border-slate-200 p-4 rounded-xl">
                   <h4 className="font-bold text-slate-900">{v.nombre}</h4>
-                  <p className="text-sm text-slate-500 mb-2">Ubicación: {v.ubicacion}</p>
+                  <p className="text-sm text-slate-500 mb-2">UbicaciÃ³n: {v.ubicacion}</p>
                   <p className="text-2xl font-black text-primary">{plantas.toLocaleString()} <span className="text-sm font-medium text-slate-500">plantas</span></p>
                 </div>
               );
@@ -172,11 +172,11 @@ export default function Informes() {
 
     return (
       <div className="space-y-8 bg-white p-8 rounded-2xl shadow-sm max-w-5xl mx-auto print:shadow-none print:p-0 print:block">
-        <ReportHeader titulo="Análisis de Mortalidad" />
+        <ReportHeader titulo="AnÃ¡lisis de Mortalidad" />
         
         <div className="grid grid-cols-2 gap-6 mb-8">
           <div className="bg-red-50 p-6 rounded-xl border border-red-100 text-center">
-            <p className="text-sm font-bold text-red-400 uppercase">Total Bajas (Histórico)</p>
+            <p className="text-sm font-bold text-red-400 uppercase">Total Bajas (HistÃ³rico)</p>
             <p className="text-4xl font-black text-red-500 mt-2">{totalMuertas.toLocaleString()}</p>
           </div>
           <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 text-center">
@@ -216,7 +216,7 @@ export default function Informes() {
       <div className="bg-slate-50 print:bg-transparent w-full">
         
         {/* PORTADA PREMIUM CLARA */}
-        <div className="min-h-screen flex flex-col justify-center items-center p-12 bg-white text-slate-900 print:break-after-page border border-border rounded-3xl print:rounded-none shadow-2xl mb-8 print:mb-0 relative overflow-hidden">
+        <div className="min-h-screen print:min-h-0 print:h-auto flex flex-col justify-center items-center p-12 bg-white text-slate-900 print:break-after-page border border-border rounded-3xl print:rounded-none shadow-2xl mb-8 print:mb-0 relative overflow-hidden print:overflow-visible">
           <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
           <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary/5 rounded-full blur-3xl"></div>
           
@@ -232,28 +232,28 @@ export default function Informes() {
             <div className="w-32 h-1.5 bg-primary mx-auto rounded-full"></div>
             
             <p className="text-xl text-slate-500 font-medium">
-              Análisis Ejecutivo por Invernadero y Módulo de Aclimatización.
+              AnÃ¡lisis Ejecutivo por Invernadero y MÃ³dulo de AclimatizaciÃ³n.
             </p>
             
             <div className="pt-12 mt-12 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
               <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Trees className="w-5 h-5 text-primary"/> Leyenda: Sobrevivencia</h3>
-                <p className="text-sm text-slate-600">Representa el inventario neto actual de plantas vivas, calculado sobre el stock inicial menos las bajas registradas. Indica el volumen productivo sano de cada módulo.</p>
+                <p className="text-sm text-slate-600">Representa el inventario neto actual de plantas vivas, calculado sobre el stock inicial menos las bajas registradas. Indica el volumen productivo sano de cada mÃ³dulo.</p>
               </div>
               <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Skull className="w-5 h-5 text-red-500"/> Leyenda: Mortalidad</h3>
-                <p className="text-sm text-slate-600">Desglose porcentual y absoluto de las causas (fitosanitarias, mecánicas, estrés) que han provocado la baja definitiva de los plantines en cada invernadero.</p>
+                <p className="text-sm text-slate-600">Desglose porcentual y absoluto de las causas (fitosanitarias, mecÃ¡nicas, estrÃ©s) que han provocado la baja definitiva de los plantines en cada invernadero.</p>
               </div>
             </div>
             
             <div className="pt-12 text-slate-400 text-sm font-medium">
               <p>Generado el {new Date().toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-              <p>ATM Logística Forestal · Documento Oficial</p>
+              <p>ATM LogÃ­stica Forestal Â· Documento Oficial</p>
             </div>
           </div>
         </div>
 
-        {/* PÁGINAS POR INVERNADERO */}
+        {/* PÃGINAS POR INVERNADERO */}
         {viveros.map((vivero, index) => {
           const mesonesVivero = mesones.filter(m => m.idVivero === vivero.id).map(m => m.id);
           const bandejasVivero = bandejas.filter(b => mesonesVivero.includes(b.idMeson));
@@ -292,32 +292,32 @@ export default function Informes() {
 
           let conclusionSobrevivencia = "";
           if (sobrevivenciaPct >= 95) {
-             conclusionSobrevivencia = "El recinto presenta un nivel de sobrevivencia excelente, superando los márgenes de seguridad. El manejo agronómico en este periodo ha sido óptimo.";
+             conclusionSobrevivencia = "El recinto presenta un nivel de sobrevivencia excelente, superando los mÃ¡rgenes de seguridad. El manejo agronÃ³mico en este periodo ha sido Ã³ptimo.";
           } else if (sobrevivenciaPct >= 85) {
-             conclusionSobrevivencia = "La ocupación y sobrevivencia se encuentran en parámetros normales, indicando un desarrollo estable del cultivo, aunque con oportunidad de mejora técnica.";
+             conclusionSobrevivencia = "La ocupaciÃ³n y sobrevivencia se encuentran en parÃ¡metros normales, indicando un desarrollo estable del cultivo, aunque con oportunidad de mejora tÃ©cnica.";
           } else if (totalHistorico > 0) {
-             conclusionSobrevivencia = "ALERTA: Los índices de sobrevivencia están por debajo del margen esperado. Se recomienda revisión inmediata de los protocolos fitosanitarios y climáticos.";
+             conclusionSobrevivencia = "ALERTA: Los Ã­ndices de sobrevivencia estÃ¡n por debajo del margen esperado. Se recomienda revisiÃ³n inmediata de los protocolos fitosanitarios y climÃ¡ticos.";
           } else {
-             conclusionSobrevivencia = "Instalación sin ingresos de plantas registrados en el periodo evaluado.";
+             conclusionSobrevivencia = "InstalaciÃ³n sin ingresos de plantas registrados en el periodo evaluado.";
           }
 
           let conclusionMortalidad = "";
           if (causaPrincipal) {
              const pctCausa = ((causaPrincipal[1] / totalMuertas) * 100).toFixed(1);
-             conclusionMortalidad = `El análisis revela que la principal causa de bajas es "${causaPrincipal[0]}", responsable del ${pctCausa}% de la mortalidad en esta instalación. Es imperativo enfocar los esfuerzos de mitigación y control en este vector específico durante el próximo ciclo.`;
+             conclusionMortalidad = `El anÃ¡lisis revela que la principal causa de bajas es "${causaPrincipal[0]}", responsable del ${pctCausa}% de la mortalidad en esta instalaciÃ³n. Es imperativo enfocar los esfuerzos de mitigaciÃ³n y control en este vector especÃ­fico durante el prÃ³ximo ciclo.`;
           } else if (totalVivas > 0) {
              conclusionMortalidad = "No se registran eventos de mortalidad en el periodo actual. El estatus sanitario se mantiene con un 100% de eficiencia frente a los registros en sistema.";
           }
 
           return (
-            <div key={vivero.id} className="min-h-screen p-8 md:p-12 bg-white print:bg-white print:break-before-page border border-border print:border-none print:shadow-none mb-8 rounded-3xl shadow-sm">
+            <div key={vivero.id} className="min-h-screen print:min-h-0 print:h-auto p-8 md:p-12 bg-white print:bg-white print:break-before-page border border-border print:border-none print:shadow-none mb-8 rounded-3xl shadow-sm print:overflow-visible">
               <ReportHeader 
-                titulo={`Reporte Analítico: ${vivero.nombre}`} 
-                subtitle={`Módulo ${index + 1} de ${viveros.length} | Capacidad: ${vivero.capacidadMaxima?.toLocaleString() || 'N/A'}`} 
+                titulo={`Reporte AnalÃ­tico: ${vivero.nombre}`} 
+                subtitle={`MÃ³dulo ${index + 1} de ${viveros.length} | Capacidad: ${vivero.capacidadMaxima?.toLocaleString() || 'N/A'}`} 
               />
               
               <div className="bg-slate-50 border-l-4 border-primary p-6 rounded-r-xl mb-12 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900 mb-2">Resumen Ejecutivo de Desempeño</h3>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">Resumen Ejecutivo de DesempeÃ±o</h3>
                 <p className="text-slate-700 leading-relaxed mb-4 font-medium">{conclusionSobrevivencia}</p>
                 {conclusionMortalidad && <p className="text-slate-700 leading-relaxed font-medium">{conclusionMortalidad}</p>}
               </div>
@@ -401,7 +401,7 @@ export default function Informes() {
                   ) : (
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center h-full flex flex-col justify-center items-center">
                       <CheckCircle className="w-12 h-12 text-emerald-400 mb-3" />
-                      <p className="text-slate-500 font-medium">Instalación sin bajas registradas</p>
+                      <p className="text-slate-500 font-medium">InstalaciÃ³n sin bajas registradas</p>
                     </div>
                   )}
                 </div>
@@ -412,24 +412,24 @@ export default function Informes() {
         })}
 
         {/* CIERRE DEL REPORTE */}
-        <div className="min-h-screen p-12 bg-white print:break-before-page border border-border print:border-none print:shadow-none rounded-3xl shadow-sm flex flex-col justify-center items-center text-center relative overflow-hidden">
+        <div className="min-h-screen print:min-h-0 print:h-auto p-12 bg-white print:break-before-page border border-border print:border-none print:shadow-none rounded-3xl shadow-sm flex flex-col justify-center items-center text-center relative overflow-hidden print:overflow-visible">
           <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-8 border border-slate-200">
             <CheckCircle className="w-12 h-12 text-primary" />
           </div>
-          <h2 className="text-4xl font-black text-slate-900 mb-6">Fin del Reporte Analítico</h2>
+          <h2 className="text-4xl font-black text-slate-900 mb-6">Fin del Reporte AnalÃ­tico</h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed mb-12">
-            Los datos presentados en este informe han sido extraídos automáticamente de los registros operacionales del sistema. Cualquier anomalía estadística debe ser verificada físicamente en terreno.
+            Los datos presentados en este informe han sido extraÃ­dos automÃ¡ticamente de los registros operacionales del sistema. Cualquier anomalÃ­a estadÃ­stica debe ser verificada fÃ­sicamente en terreno.
           </p>
 
           <div className="grid grid-cols-2 gap-16 w-full max-w-3xl mt-12 pt-12 border-t border-slate-200">
             <div>
               <div className="border-b border-slate-400 w-48 mx-auto mb-4"></div>
               <p className="font-bold text-slate-800">Jefatura de Operaciones</p>
-              <p className="text-sm text-slate-500">Revisión y Conformidad</p>
+              <p className="text-sm text-slate-500">RevisiÃ³n y Conformidad</p>
             </div>
             <div>
               <div className="border-b border-slate-400 w-48 mx-auto mb-4"></div>
-              <p className="font-bold text-slate-800">Gerencia Agrícola</p>
+              <p className="font-bold text-slate-800">Gerencia AgrÃ­cola</p>
               <p className="text-sm text-slate-500">Visto Bueno</p>
             </div>
           </div>
@@ -482,7 +482,7 @@ function ReportHeader({ titulo, subtitle }: { titulo: string, subtitle?: string 
           <img src="/logo.png" alt="Logo" className="h-10 object-contain grayscale opacity-80" onError={(e) => e.currentTarget.style.display = 'none'} />
           <div>
             <h2 className="text-3xl font-black text-slate-900 tracking-tight">{titulo}</h2>
-            <p className="text-slate-500 font-medium">ATM Logística Forestal</p>
+            <p className="text-slate-500 font-medium">ATM LogÃ­stica Forestal</p>
           </div>
         </div>
       </div>

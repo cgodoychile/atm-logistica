@@ -117,7 +117,7 @@ function Layout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-background flex">
+    <div className="h-screen print:h-auto w-full overflow-hidden print:overflow-visible bg-background flex print:block">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
