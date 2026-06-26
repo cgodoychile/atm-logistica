@@ -35,10 +35,16 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          <span className="text-slate-500 font-medium text-sm">Cargando ATM...</span>
+      <div className='min-h-screen flex items-center justify-center bg-slate-950'>
+        <div className='flex flex-col items-center gap-4'>
+          <div className='relative'>
+            <div className='w-14 h-14 rounded-full border-4 border-primary/20' />
+            <div className='w-14 h-14 rounded-full border-4 border-transparent border-t-primary absolute inset-0 animate-spin' />
+            <div className='absolute inset-0 flex items-center justify-center'>
+              <div className='w-5 h-5 bg-primary/30 rounded-full animate-pulse' />
+            </div>
+          </div>
+          <span className='text-slate-400 font-semibold text-sm'>Cargando ATM...</span>
         </div>
       </div>
     );
@@ -134,7 +140,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         {/* Logo */}
         <div className="p-5 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-primary/10 p-1.5 rounded-lg border border-primary/20">
+            <div className="bg-gradient-to-br from-primary/20 to-accent/10 p-2 rounded-xl border border-primary/20">
               <img src="/logo.png" alt="ATM Logo" className="w-7 h-7 object-contain"
                 onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
@@ -152,7 +158,10 @@ function Layout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
           {navGroups.map(group => (
             <div key={group.label}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 mb-1.5">{group.label}</p>
+              <div className="flex items-center justify-between px-3 mb-1.5">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{group.label}</p>
+                <span className="text-[9px] font-bold text-slate-300">{group.links.length}</span>
+              </div>
               <div className="space-y-0.5">
                 {group.links.map(link => {
                   const isActive = location.pathname === link.path;
@@ -223,7 +232,14 @@ function Layout({ children }: { children: React.ReactNode }) {
                   <p className="text-sm font-bold text-slate-900 leading-tight">{user.nombre}</p>
                   <p className="text-[10px] font-black tracking-widest uppercase text-primary">{user.rol}</p>
                 </div>
-                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-black shadow-inner border border-primary/20">
+                <div className="text-right block sm:hidden">
+                  <p className="text-xs font-bold text-slate-900 leading-tight">{user.nombre}</p>
+                  <span className="badge badge-primary text-[9px] px-1.5 py-0.5">{user.rol}</span>
+                </div>
+                <div
+                  className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-black shadow-inner border border-primary/20"
+                  title={`${user.nombre} — ${user.rol}`}
+                >
                   {user.nombre.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -244,8 +260,8 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Limpiar la URL visualmente al cargar
-if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+// Limpiar la URL visualmente al cargar (solo si no hay path ni query relevante)
+if (typeof window !== 'undefined' && window.location.pathname !== '/' && !window.location.search) {
   window.history.replaceState(null, '', '/');
 }
 

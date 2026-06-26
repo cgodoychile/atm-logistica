@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Thermometer, ThermometerSun, Droplets, Wind, Plus, CloudRain, Sun, Cloud, Snowflake, Edit, Trash2 } from 'lucide-react';
+import { Thermometer, ThermometerSun, Droplets, Wind, Plus, X, CloudRain, Sun, Cloud, Snowflake, Edit, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Clima, type Vivero } from '../../lib/api/viveroService';
 import InfoButton from '../../components/InfoButton';
@@ -151,25 +151,24 @@ export default function ClimaModule() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex justify-between items-center mb-8">
+    <div className="space-y-6 pb-20">
+      {/* Page Header */}
+      <div className="page-header">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+          <h1 className="page-header-title">
+            <span className="icon-badge icon-badge-blue"><Thermometer className="w-5 h-5" /></span>
             Clima y Ambiente
-            <InfoButton 
-              title="Módulo Clima y Ambiente" 
-              description="Lleva el registro diario o periódico del ambiente dentro de tus invernaderos.\n\n• Debes seleccionar a qué invernadero corresponde la lectura.\n• Ingresa T° Máxima, Mínima y Humedad Relativa.\n• Los KPIs superiores calculan promedios automáticos basados en tus registros." 
+            <InfoButton
+              title="Módulo Clima y Ambiente"
+              description={"Lleva el registro diario o periódico del ambiente dentro de tus invernaderos.\n\n• Debes seleccionar a qué invernadero corresponde la lectura.\n• Ingresa T° Máxima, Mínima y Humedad Relativa.\n• Los KPIs superiores calculan promedios automáticos basados en tus registros."}
             />
           </h1>
-          <p className="text-slate-500 mt-1 font-medium">Monitorea y registra las condiciones climáticas de tus invernaderos.</p>
+          <p className="page-header-sub">Monitorea y registra las condiciones climáticas de tus invernaderos.</p>
         </div>
-        <button 
-          onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-bold hover:bg-primary/90 transition-all shadow-md hover:shadow-lg active:scale-95"
-        >
-          <Plus className="w-5 h-5" /> Registrar Medición
+        <button onClick={() => { resetForm(); setShowForm(true); }} className="btn-primary">
+          <Plus className="w-4 h-4" /> Registrar Medición
         </button>
-      </header>
+      </div>
 
       {/* KPIs Panel */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -213,18 +212,18 @@ export default function ClimaModule() {
 
       {/* Modal Form */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <ThermometerSun className="w-6 h-6 text-orange-500" /> 
+        <div className="modal-overlay">
+          <div className="modal-content max-w-4xl">
+            <div className="modal-header">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span className="icon-badge icon-badge-blue"><ThermometerSun className="w-4 h-4" /></span>
                 {editingId ? 'Editar Registro Climático' : 'Nuevo Registro Climático'}
               </h2>
-              <button onClick={resetForm} className="text-slate-400 hover:text-slate-600 font-medium text-sm">Cerrar</button>
+              <button onClick={resetForm} className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            
-            <form onSubmit={handleSave} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <form id="form-clima" onSubmit={handleSave} className="modal-body custom-scrollbar">
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-1">Invernadero</label>
                   <select 
@@ -331,90 +330,85 @@ export default function ClimaModule() {
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <button 
-                  type="button" 
-                  onClick={resetForm} 
-                  className="px-6 py-2.5 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="submit" 
-                  disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-primary text-white rounded-lg font-bold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar Registro' : 'Guardar Registro')}
-                </button>
-              </div>
-            </form>
+              </form>
+            <div className="modal-footer">
+              <button type="button" onClick={resetForm} className="px-5 py-2.5 text-slate-600 font-semibold hover:bg-slate-100 rounded-lg transition-colors text-sm">Cancelar</button>
+              <button type="submit" form="form-clima" disabled={isSubmitting} className="btn-primary disabled:opacity-50">
+                {isSubmitting ? 'Guardando...' : (editingId ? 'Actualizar Registro' : 'Guardar Registro')}
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Historial Table */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500 font-medium animate-pulse">Cargando registros climáticos...</div>
+        <div className="table-container">
+          <div className="p-4 space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="skeleton h-14 w-full" style={{ animationDelay: `${i * 0.08}s` }} />
+            ))}
+          </div>
+        </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-xs border-b border-slate-200">
+        <div className="table-container">
+          <div className="table-scroll">
+            <table className="table-premium">
+              <thead>
                 <tr>
-                  <th className="px-6 py-4">Fecha / Hora</th>
-                  <th className="px-6 py-4">Invernadero</th>
-                  <th className="px-6 py-4">Condición</th>
-                  <th className="px-6 py-4 text-center">T° Mín / Máx</th>
-                  <th className="px-6 py-4 text-center">Humedad</th>
-                  <th className="px-6 py-4 text-center">Riego / Cortinas</th>
-                  <th className="px-6 py-4 text-right">Acciones</th>
+                  <th>Fecha / Hora</th>
+                  <th>Invernadero</th>
+                  <th>Condición</th>
+                  <th className="text-center">T° Mín / Máx</th>
+                  <th className="text-center">Humedad</th>
+                  <th className="text-center">Riego / Cortinas</th>
+                  <th className="text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {registros.map(reg => {
-                  const vivero = viveros.find(v => v.id === reg.idVivero);
+              <tbody>
+                {registros.length === 0 ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className="empty-state">
+                        <div className="empty-state-icon"><Thermometer className="w-6 h-6" /></div>
+                        <p className="empty-state-title">Sin registros climáticos</p>
+                        <p className="empty-state-desc">Registra la primera medición de temperatura y humedad.</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : registros.map(reg => {
+                  const vivero  = viveros.find(v => v.id === reg.idVivero);
                   const fechaObj = new Date(reg.fecha);
                   return (
-                    <tr key={reg.id} className="hover:bg-slate-50 transition-colors group">
-                      <td className="px-6 py-4">
+                    <tr key={reg.id} className="group">
+                      <td>
                         <div className="font-bold text-slate-900">{fechaObj.toLocaleDateString()}</div>
                         <div className="text-xs font-mono text-slate-400">{fechaObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                       </td>
-                      <td className="px-6 py-4 font-medium text-slate-700">
-                        {vivero ? vivero.nombre : <span className="text-slate-400 italic">Desconocido</span>}
-                      </td>
-                      <td className="px-6 py-4">
+                      <td className="font-medium text-slate-700">{vivero ? vivero.nombre : <span className="text-slate-400 italic">Desconocido</span>}</td>
+                      <td>
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border ${getCondicionColor(reg.condicion)}`}>
-                          {getCondicionIcon(reg.condicion)}
-                          {reg.condicion}
+                          {getCondicionIcon(reg.condicion)}{reg.condicion}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="text-center">
+                        <div className="flex items-center justify-center gap-1.5">
                           <span className="text-blue-600 font-bold">{reg.tempMin}°</span>
                           <span className="text-slate-300">/</span>
                           <span className="text-red-500 font-bold">{reg.tempMax}°</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-center font-bold text-slate-700">
-                        {reg.humedad}%
+                      <td className="text-center font-bold text-slate-700">{reg.humedad}%</td>
+                      <td className="text-center">
+                        <div className="text-xs font-bold text-slate-600">{reg.riegoMinutos} min</div>
+                        <div className="text-xs text-slate-400">Cortinas {reg.estadoCortinas?.toLowerCase()}</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-xs">
-                          <span className="font-bold text-slate-600">{reg.riegoMinutos} min</span> riego
-                        </div>
-                        <div className="text-xs text-slate-400">
-                          Cortinas {reg.estadoCortinas.toLowerCase()}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleEdit(reg)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                      <td className="text-right">
+                        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button onClick={() => handleEdit(reg)} className="p-1.5 text-slate-400 hover:text-secondary rounded-lg hover:bg-slate-50 transition-colors">
                             <Edit className="w-4 h-4" />
                           </button>
-                          <button onClick={() => handleDelete(reg.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                          <button onClick={() => handleDelete(reg.id)} className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -422,13 +416,6 @@ export default function ClimaModule() {
                     </tr>
                   );
                 })}
-                {registros.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
-                      No hay registros de clima almacenados.
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>

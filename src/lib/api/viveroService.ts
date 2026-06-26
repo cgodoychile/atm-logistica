@@ -158,7 +158,14 @@ let currentUserForLogs = 'Desconocido';
 async function fetchGAS(action: string, payload: any = {}) {
   try {
     const enrichedPayload = { ...payload, __usuario__: currentUserForLogs };
-    const urlWithCacheBuster = `${GAS_URL}?t=${Date.now()}`;
+    
+    // Configuración para alternar entre GS y PHP
+    const usePhp = import.meta.env.VITE_USE_PHP_BACKEND === 'true';
+    const phpUrl = import.meta.env.VITE_PHP_API_URL || 'http://localhost/ATM/backend_php/api.php';
+    
+    const baseUrl = usePhp ? phpUrl : GAS_URL;
+    const urlWithCacheBuster = `${baseUrl}?t=${Date.now()}`;
+    
     const response = await fetch(urlWithCacheBuster, {
       method: 'POST',
       cache: 'no-store',
@@ -172,7 +179,7 @@ async function fetchGAS(action: string, payload: any = {}) {
       console.error(`[fetchGAS] Parse error for ${action}. Raw:`, rawText.substring(0, 500));
       throw new Error('Google Apps Script devolvió un error HTML. Verifica la consola.');
     }
-    if (!json.success) throw new Error(json.error || 'Error desconocido en Google Sheets');
+    if (!json.success) throw new Error(json.error || json.message || `Error desconocido: ${JSON.stringify(json)}`);
     return json.data;
   } catch (err: any) {
     console.error(`Error en fetchGAS [${action}]:`, err);
@@ -232,9 +239,25 @@ export const viveroService = {
     currentUserForLogs = name;
   },
 
-  login: async (pin: string): Promise<Omit<Usuario, 'pin'>> => {
+  login: async (pin: string, nombre: string): Promise<Omit<Usuario, 'pin'>> => {
     const user = await fetchGAS('LOGIN', { pin });
     if (user && user.idUsuario) user.id = user.idUsuario;
+    // Doble validación: verificar que el nombre ingresado corresponde al usuario del PIN
+    // Esto previene acceso si alguien adivina el PIN de otro usuario
+    if (!user || !user.nombre) {
+      throw new Error('Credenciales inválidas. Verifique su usuario y PIN.');
+    }
+    const nombreIngresado = nombre.toLowerCase().trim();
+    const nombreBackend   = user.nombre.toLowerCase().trim();
+    const idBackend       = (user.id || '').toLowerCase().trim();
+    
+    if (nombreBackend !== nombreIngresado && !nombreBackend.includes(nombreIngresado) && !nombreIngresado.includes(nombreBackend) && idBackend !== nombreIngresado) {
+      throw new Error('Usuario o PIN incorrectos. Verifique sus credenciales.');
+    }
+    const isActivo = user.activo ?? user.Activo ?? true;
+    if (isActivo === false || String(isActivo).toLowerCase() === 'false' || String(isActivo).toLowerCase() === 'inactivo') {
+      throw new Error('Su cuenta está desactivada. Contacte al administrador.');
+    }
     return user;
   },
 

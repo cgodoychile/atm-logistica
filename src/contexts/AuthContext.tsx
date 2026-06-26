@@ -4,7 +4,7 @@ import { viveroService, type Usuario } from '../lib/api/viveroService';
 
 interface AuthContextType {
   user: Omit<Usuario, 'pin'> | null;
-  login: (pin: string) => Promise<void>;
+  login: (pin: string, nombre: string) => Promise<void>;
   logout: () => void;
   updateLocalUser: (userData: Omit<Usuario, 'pin'>) => void;
   isLoading: boolean;
@@ -30,8 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = async (pin: string) => {
-    const userData = await viveroService.login(pin);
+  const login = async (pin: string, nombre: string) => {
+    const userData = await viveroService.login(pin, nombre);
     setUser(userData);
     localStorage.setItem('atm_user', JSON.stringify(userData));
     viveroService.setCurrentUser(userData.nombre);

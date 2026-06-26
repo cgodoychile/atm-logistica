@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Activity, Search, Filter, Calendar } from 'lucide-react';
+import { Activity, Search, Filter, Calendar, Shield } from 'lucide-react';
 import { viveroService, type AuditoriaLog } from '../../lib/api/viveroService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
@@ -30,10 +30,12 @@ export default function Auditoria() {
 
   if (!user?.rol?.toLowerCase().includes('admin')) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <Activity className="w-16 h-16 text-red-200 mb-4" />
-        <h2 className="text-2xl font-bold text-slate-800">Acceso Restringido</h2>
-        <p className="text-slate-500 mt-2 max-w-md">No tienes privilegios para ver el historial de auditoría.</p>
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <div className="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mb-5">
+          <Shield className="w-10 h-10 text-red-300" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-800">Acceso Restringido</h2>
+        <p className="text-slate-500 mt-2 max-w-md text-sm">No tienes privilegios de Administrador para ver el historial de auditoría.</p>
       </div>
     );
   }
@@ -71,21 +73,22 @@ export default function Auditoria() {
   const modulosUnicos = Array.from(new Set(logs.map(l => l.modulo).filter(Boolean)));
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
+    <div className="space-y-6 pb-20">
+      <div className="page-header flex-col sm:flex-row">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <Activity className="w-8 h-8 text-primary" /> Historial de Actividad
+          <h1 className="page-header-title">
+            <span className="icon-badge icon-badge-slate"><Activity className="w-5 h-5" /></span>
+            Historial de Actividad
           </h1>
-          <p className="text-slate-500 mt-1 font-medium">Registro auditable de todas las modificaciones en el sistema.</p>
+          <p className="page-header-sub">Registro auditable de todas las modificaciones en el sistema.</p>
         </div>
-        
-        <div className="flex gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
+
+        <div className="flex gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="Buscar usuario o detalle..." 
+            <input
+              type="text"
+              placeholder="Buscar usuario o detalle..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
@@ -93,10 +96,10 @@ export default function Auditoria() {
           </div>
           <div className="relative">
             <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <select 
+            <select
               value={filterModulo}
               onChange={e => setFilterModulo(e.target.value)}
-              className="pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm appearance-none"
+              className="pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
             >
               <option value="">Todos los módulos</option>
               {modulosUnicos.map(m => (
@@ -105,14 +108,20 @@ export default function Auditoria() {
             </select>
           </div>
         </div>
-      </header>
+      </div>
 
       {loading ? (
-        <div className="text-center py-12 text-slate-500 animate-pulse font-medium">Cargando registros de auditoría...</div>
+        <div className="table-container">
+          <div className="p-4 space-y-3">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="skeleton h-14 w-full" style={{ animationDelay: `${i * 0.08}s` }} />
+            ))}
+          </div>
+        </div>
       ) : (
-        <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+        <div className="table-container">
+          <div className="table-scroll">
+            <table className="table-premium">
               <thead>
                 <tr className="bg-slate-50 border-b border-border">
                   <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Fecha / Hora</th>
@@ -153,7 +162,13 @@ export default function Auditoria() {
                 ))}
                 {filteredLogs.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-slate-500 font-medium">No se encontraron registros que coincidan con la búsqueda.</td>
+                    <td colSpan={5}>
+                      <div className="empty-state">
+                        <div className="empty-state-icon"><Activity className="w-6 h-6" /></div>
+                        <p className="empty-state-title">Sin registros encontrados</p>
+                        <p className="empty-state-desc">No coincide ningún registro con los filtros aplicados.</p>
+                      </div>
+                    </td>
                   </tr>
                 )}
               </tbody>
