@@ -1,4 +1,4 @@
-import { TrendingUp, CheckCircle2, Trees, Factory, Target, Boxes, X } from "lucide-react";
+import { TrendingUp, CheckCircle2, Trees, Factory, Target, Boxes, X, Ruler } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEffect, useState } from 'react';
 import { viveroService, type Meta } from '../lib/api/viveroService';
@@ -340,6 +340,85 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ── Índice de Esbeltez por Lote ───────────────────────────────── */}
+      <div className="card animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-3">
+            <div className="stat-icon stat-icon-primary">
+              <Ruler className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900">Índice de Esbeltez por Lote</h3>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">IE = Altura (cm) ÷ Diámetro (mm) — basado en última medición de crecimiento</p>
+            </div>
+          </div>
+          <div className="hidden sm:flex items-center gap-3 text-xs font-bold">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>Óptimo &lt; 6</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Aceptable 6–8</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>Frágil &gt; 8</span>
+          </div>
+        </div>
+
+        {(!stats.lotesIE || stats.lotesIE.length === 0) ? (
+          <div className="empty-state">
+            <div className="empty-state-icon"><Ruler className="w-6 h-6" /></div>
+            <p className="empty-state-title">Sin datos de crecimiento</p>
+            <p className="empty-state-desc">Registra mediciones de altura y diámetro en el módulo de Crecimiento para ver este indicador.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            {stats.lotesIE.map((item: any) => {
+              const isOptimo    = item.estado === 'optimo';
+              const isAceptable = item.estado === 'aceptable';
+              const pct = Math.min(100, (item.ie / 12) * 100);
+              const barColor = isOptimo ? '#34d399' : isAceptable ? '#fbbf24' : '#f87171';
+              return (
+                <div
+                  key={item.idLote}
+                  className="bg-white border border-slate-200/80 rounded-xl p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group"
+                >
+                  {/* Lote + Estado */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <p className="font-black text-slate-900 text-sm leading-tight">{item.lote}</p>
+                      <p className="text-xs text-slate-500 font-medium mt-0.5 truncate max-w-[120px]">{item.especie}</p>
+                    </div>
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide ${
+                      isOptimo    ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                      isAceptable ? 'bg-amber-100 text-amber-700 border border-amber-200' :
+                                    'bg-red-100 text-red-700 border border-red-200'
+                    }`}>
+                      {isOptimo ? 'Óptimo' : isAceptable ? 'Aceptable' : 'Frágil'}
+                    </span>
+                  </div>
+
+                  {/* Valor IE grande */}
+                  <div className="flex items-end gap-1 mb-3">
+                    <span className={`text-3xl font-black leading-none ${
+                      isOptimo ? 'text-emerald-600' : isAceptable ? 'text-amber-600' : 'text-red-600'
+                    }`}>{item.ie}</span>
+                    <span className="text-xs text-slate-400 font-semibold mb-0.5">IE</span>
+                  </div>
+
+                  {/* Barra de progreso */}
+                  <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden mb-2">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{ width: `${pct}%`, background: barColor }}
+                    />
+                  </div>
+
+                  {/* Mediciones */}
+                  <p className="text-[11px] text-slate-400 font-semibold">
+                    {item.mediciones} bandeja{item.mediciones !== 1 ? 's' : ''} medida{item.mediciones !== 1 ? 's' : ''}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

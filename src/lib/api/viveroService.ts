@@ -662,6 +662,52 @@ export const viveroService = {
       }
     });
 
+    // ── Índice de Esbeltez (IE) por Lote ──────────────────────────────
+    // IE = Altura_cm / Diámetro_mm  |  < 6 óptimo  |  6-8 aceptable  |  > 8 frágil
+    const crecimientos  = cacheData.crecimientos || [];
+    const especies      = cacheData.especies      || [];
+
+    // Última medición por bandeja
+    const lastCrec: Record<string, any> = {};
+    crecimientos.forEach((c: any) => {
+      if (!c.idBandeja) return;
+      const prev = lastCrec[c.idBandeja];
+      if (!prev || new Date(c.fecha) > new Date(prev.fecha)) {
+        lastCrec[c.idBandeja] = c;
+      }
+    });
+
+    // Acumular IE por lote
+    const loteIEMap: Record<string, { suma: number; count: number; lote: any; especie: any }> = {};
+    Object.values(lastCrec).forEach((c: any) => {
+      const h = Number(c.alturaPromedio) || 0;
+      const d = Number(c.diametro)       || 0;
+      if (h <= 0 || d <= 0) return;
+      const ie      = h / d;
+      const bandeja = bandejas.find((b: any) => b.id === c.idBandeja);
+      if (!bandeja) return;
+      const lote    = lotes.find((l: any) => l.id === bandeja.idLote);
+      if (!lote)    return;
+      if (!loteIEMap[bandeja.idLote]) {
+        const esp = especies.find((e: any) => e.id === lote.idEspecie);
+        loteIEMap[bandeja.idLote] = { suma: 0, count: 0, lote, especie: esp };
+      }
+      loteIEMap[bandeja.idLote].suma  += ie;
+      loteIEMap[bandeja.idLote].count += 1;
+    });
+
+    const lotesIE = Object.values(loteIEMap).map(v => {
+      const ie = v.count > 0 ? v.suma / v.count : 0;
+      return {
+        lote:     v.lote.numeroLote,
+        idLote:   v.lote.id,
+        especie:  v.especie?.nombre || 'Desconocida',
+        ie:       Number(ie.toFixed(1)),
+        mediciones: v.count,
+        estado:   ie < 6 ? 'optimo' : ie <= 8 ? 'aceptable' : 'fragil'
+      };
+    }).sort((a, b) => a.ie - b.ie);   // mejor IE primero
+
     return {
       produccion: { sembradas, vivas, muertas, supervivencia, bandejasDelMes },
       operacion: {
@@ -677,7 +723,8 @@ export const viveroService = {
       alertas,
       metas,
       currentMeta,
-      lotesActivos: lotesConDias.slice(0, 5)
+      lotesActivos: lotesConDias.slice(0, 5),
+      lotesIE
     };
   }
 };
