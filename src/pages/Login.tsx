@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Leaf, Lock, User, CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
+import { Leaf, Lock, User, CheckCircle2, ArrowRight, AlertCircle, ShieldOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
@@ -12,11 +12,18 @@ export default function Login() {
   const [progress, setProgress] = useState(0);
   const [pinVisible, setPinVisible] = useState(false);
 
-  const { login, user } = useAuth();
+  const { login, user, isLocked, lockRemainingMs } = useAuth();
   const navigate = useNavigate();
+
+  const formatLockTime = (ms: number) => {
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLocked) return;
     if (username.trim() === '') { setError('Ingrese su nombre de usuario'); return; }
     if (pin.length < 4)         { setError('El PIN debe tener al menos 4 dígitos'); return; }
 
@@ -26,10 +33,11 @@ export default function Login() {
       await login(pin, username.trim());
       setStep('loading');
     } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión');
+      setError(err.message || 'Credenciales incorrectas. Verifique usuario y PIN.');
       setLoading(false);
     }
   };
+
 
   useEffect(() => {
     if (step === 'loading') {
@@ -141,8 +149,19 @@ export default function Login() {
                     </div>
                   </div>
 
+                  {/* Lockout banner */}
+                  {isLocked && (
+                    <div className="flex items-center gap-2.5 bg-orange-500/10 border border-orange-500/30 py-3 px-4 rounded-xl animate-fade-in">
+                      <ShieldOff className="w-5 h-5 text-orange-400 shrink-0" />
+                      <div>
+                        <p className="text-sm font-bold text-orange-300">Acceso bloqueado temporalmente</p>
+                        <p className="text-xs text-orange-400/80 mt-0.5">Reintente en <span className="font-mono font-bold">{formatLockTime(lockRemainingMs)}</span></p>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Error */}
-                  {error && (
+                  {error && !isLocked && (
                     <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/20 py-2.5 px-4 rounded-xl animate-fade-in">
                       <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                       <p className="text-sm font-medium text-red-300">{error}</p>
@@ -152,15 +171,16 @@ export default function Login() {
                   {/* Submit */}
                   <button
                     type="submit"
-                    disabled={loading || pin.length < 4 || username.trim() === ''}
-                    className="w-full mt-2 bg-primary text-slate-950 py-3.5 rounded-xl font-black text-sm tracking-wide hover:brightness-110 transition-all duration-200 shadow-[0_4px_20px_rgba(150,190,31,0.3)] hover:shadow-[0_8px_30px_rgba(150,190,31,0.5)] hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    disabled={loading || isLocked || pin.length < 4 || username.trim() === ''}
+                    className="w-full mt-2 bg-primary text-slate-950 py-3.5 rounded-xl font-black text-sm tracking-wide hover:brightness-110 transition-all duration-200 shadow-[0_4px_20px_rgba(150,190,31,0.3)] hover:shadow-[0_8px_30px_rgba(150,190,31,0.5)] hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 relative overflow-hidden group"
                   >
+                    <span className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300 rounded-xl" />
                     {loading ? (
                       <span className="flex items-center gap-2">
                         <span className="w-4 h-4 border-2 border-slate-900/40 border-t-slate-900 rounded-full animate-spin" />
                         Verificando...
                       </span>
-                    ) : 'Iniciar Sesión'}
+                    ) : isLocked ? '🔒 Acceso bloqueado' : 'Iniciar Sesión'}
                   </button>
                 </form>
 

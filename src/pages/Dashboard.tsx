@@ -168,22 +168,27 @@ export default function Dashboard() {
         <div className="stat-card animate-count-up" style={{ animationDelay: '0s' }}>
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Meta Sembradas (Mes)</p>
-              <h2 className="text-3xl font-black text-slate-900 mt-1">{metaPorcentaje}%</h2>
+              <p className="text-slate-500 font-semibold text-xs uppercase tracking-wider">Meta Sembradas (Mes)</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-2 leading-none">{metaPorcentaje}<span className="text-lg font-bold text-slate-400 ml-0.5">%</span></h2>
             </div>
-            <div className="icon-badge icon-badge-primary">
+            <div className="stat-icon stat-icon-primary">
               <Target className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-slate-500 font-medium mb-1">
-              <span>Actual: {new Intl.NumberFormat('es-CL').format(progresoActual)}</span>
-              <span>Meta: {new Intl.NumberFormat('es-CL').format(objetivoMensual)}</span>
+            <div className="flex justify-between text-xs text-slate-500 font-semibold mb-1.5">
+              <span>{new Intl.NumberFormat('es-CL').format(progresoActual)}</span>
+              <span>/ {new Intl.NumberFormat('es-CL').format(objetivoMensual)}</span>
             </div>
             <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary rounded-full transition-all duration-1000"
-                style={{ width: `${Math.min(100, Number(metaPorcentaje))}%` }}
+                className="h-full rounded-full transition-all duration-1000"
+                style={{
+                  width: `${Math.min(100, Number(metaPorcentaje))}%`,
+                  background: Number(metaPorcentaje) >= 100 ? 'linear-gradient(90deg,#96be1f,#7da019)' :
+                              Number(metaPorcentaje) >= 60  ? 'linear-gradient(90deg,#f59e0b,#d97706)' :
+                                                              'linear-gradient(90deg,#ef4444,#dc2626)'
+                }}
               />
             </div>
           </div>
@@ -193,17 +198,18 @@ export default function Dashboard() {
         <div className="stat-card animate-count-up" style={{ animationDelay: '0.08s' }}>
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Plantas Vivas</p>
-              <h2 className="text-3xl font-black text-slate-900 mt-1">
+              <p className="text-slate-500 font-semibold text-xs uppercase tracking-wider">Plantas Vivas</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-2 leading-none">
                 {new Intl.NumberFormat('es-CL').format(stats.produccion.vivas)}
               </h2>
             </div>
-            <div className="p-3 bg-emerald-500/10 text-emerald-600 rounded-xl">
+            <div className="stat-icon stat-icon-emerald">
               <Trees className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-sm text-emerald-600 mt-4 flex items-center gap-1 font-medium">
-            <TrendingUp className="w-4 h-4" /> De {new Intl.NumberFormat('es-CL').format(stats.produccion.sembradas)} sembradas
+          <p className="text-sm text-emerald-600 mt-4 flex items-center gap-1.5 font-semibold">
+            <TrendingUp className="w-3.5 h-3.5" />
+            De {new Intl.NumberFormat('es-CL').format(stats.produccion.sembradas)} sembradas
           </p>
         </div>
 
@@ -211,15 +217,15 @@ export default function Dashboard() {
         <div className="stat-card animate-count-up" style={{ animationDelay: '0.16s' }}>
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Supervivencia Global</p>
-              <h2 className="text-3xl font-black text-slate-900 mt-1">{stats.produccion.supervivencia}%</h2>
+              <p className="text-slate-500 font-semibold text-xs uppercase tracking-wider">Supervivencia Global</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-2 leading-none">{stats.produccion.supervivencia}<span className="text-lg font-bold text-slate-400 ml-0.5">%</span></h2>
             </div>
-            <div className="p-3 bg-blue-500/10 text-blue-600 rounded-xl">
+            <div className="stat-icon stat-icon-blue">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-sm text-blue-600 mt-4 flex items-center gap-1 font-medium">
-            Mortalidad total: {new Intl.NumberFormat('es-CL').format(stats.produccion.muertas)}
+          <p className="text-sm text-blue-600 mt-4 flex items-center gap-1.5 font-semibold">
+            Mortalidad: {new Intl.NumberFormat('es-CL').format(stats.produccion.muertas)}
           </p>
         </div>
 
@@ -227,14 +233,14 @@ export default function Dashboard() {
         <div className="stat-card animate-count-up" style={{ animationDelay: '0.24s' }}>
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Invernaderos Activos</p>
-              <h2 className="text-3xl font-black text-slate-900 mt-1">{stats.operacion.viveros}</h2>
+              <p className="text-slate-500 font-semibold text-xs uppercase tracking-wider">Invernaderos Activos</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-2 leading-none">{stats.operacion.viveros}</h2>
             </div>
-            <div className="p-3 bg-orange-500/10 text-orange-600 rounded-xl">
+            <div className="stat-icon stat-icon-orange">
               <Factory className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-sm text-orange-600 mt-4 flex items-center gap-1 font-medium">
+          <p className="text-sm text-orange-600 mt-4 flex items-center gap-1.5 font-semibold">
             {stats.operacion.mesonesOcupados} módulos habilitados
           </p>
         </div>
@@ -243,18 +249,19 @@ export default function Dashboard() {
         <div className="stat-card animate-count-up" style={{ animationDelay: '0.32s' }}>
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-slate-500 font-medium text-sm">Bandejas del Mes</p>
-              <h2 className="text-3xl font-black text-slate-900 mt-1">{stats.produccion.bandejasDelMes}</h2>
+              <p className="text-slate-500 font-semibold text-xs uppercase tracking-wider">Bandejas del Mes</p>
+              <h2 className="text-3xl font-black text-slate-900 mt-2 leading-none">{stats.produccion.bandejasDelMes}</h2>
             </div>
-            <div className="p-3 bg-purple-500/10 text-purple-600 rounded-xl">
+            <div className="stat-icon stat-icon-purple">
               <Boxes className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-sm text-purple-600 mt-4 flex items-center gap-1 font-medium">
+          <p className="text-sm text-purple-600 mt-4 flex items-center gap-1.5 font-semibold">
             Total histórico: {stats.operacion.bandejasActivas}
           </p>
         </div>
       </div>
+
 
       {/* Chart + Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

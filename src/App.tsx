@@ -73,6 +73,31 @@ function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, logout } = useAuth();
 
+  // ── 3D Cursor Tilt para tarjetas ──
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const cards = document.querySelectorAll<HTMLElement>('.card');
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        if (
+          e.clientX >= rect.left - 20 && e.clientX <= rect.right + 20 &&
+          e.clientY >= rect.top - 20  && e.clientY <= rect.bottom + 20
+        ) {
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -12;
+          const ry = ((x / rect.width)  - 0.5) *  12;
+          card.style.setProperty('--rx', `${rx}deg`);
+          card.style.setProperty('--ry', `${ry}deg`);
+        } else {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        }
+      });
+    };
+    document.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => document.removeEventListener('mousemove', handleMouseMove);
+  }, []);
   const navGroups = [
     {
       label: 'Principal',
@@ -134,7 +159,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col print:hidden shadow-lg lg:shadow-none",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-white/95 backdrop-blur-xl border-r border-slate-200/80 transform transition-all duration-300 lg:relative lg:translate-x-0 flex flex-col print:hidden shadow-xl lg:shadow-none",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         {/* Logo */}
@@ -171,14 +196,15 @@ function Layout({ children }: { children: React.ReactNode }) {
                       to={link.path}
                       onClick={() => setSidebarOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
-                        isActive
-                          ? "bg-primary/10 text-primary border border-primary/20 shadow-sm font-bold"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        "nav-link",
+                        isActive && "active"
                       )}
                     >
-                      <span className={isActive ? "text-primary" : "text-slate-400"}>{link.icon}</span>
+                      <span className="nav-icon">{link.icon}</span>
                       {link.name}
+                      {isActive && (
+                        <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary animate-pulse-green" />
+                      )}
                     </Link>
                   );
                 })}
@@ -211,7 +237,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 h-screen print:h-auto overflow-hidden bg-slate-50/50 print:overflow-visible relative print:block">
         {/* Desktop & Mobile Header (Top Bar) */}
-        <header className="flex items-center justify-between px-4 lg:px-8 py-4 border-b border-border bg-white/80 backdrop-blur-md print:hidden sticky top-0 z-30 shadow-sm">
+        <header className="flex items-center justify-between px-4 lg:px-8 py-3.5 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl print:hidden sticky top-0 z-30 shadow-sm">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}

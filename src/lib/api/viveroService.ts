@@ -380,14 +380,13 @@ export const viveroService = {
     if (cacheData) {
       const idx = cacheData.viveros.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.viveros[idx] = { ...cacheData.viveros[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Vivero;
   },
   eliminarVivero: async (id: string): Promise<void> => {
     await fetchGAS('DELETE_VIVERO', { id });
     if (cacheData) cacheData.viveros = cacheData.viveros.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
   },
 
   // ---- MESONES CRUD ----
@@ -395,7 +394,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_MESON', data);
     const obj = { ...data, id: res.id } as Meson;
     if (cacheData) cacheData.mesones.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
   actualizarMeson: async (id: string, data: Partial<Meson>): Promise<Meson> => {
@@ -403,14 +402,13 @@ export const viveroService = {
     if (cacheData) {
       const idx = cacheData.mesones.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.mesones[idx] = { ...cacheData.mesones[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Meson;
   },
   eliminarMeson: async (id: string): Promise<void> => {
     await fetchGAS('DELETE_MESON', { id });
     if (cacheData) cacheData.mesones = cacheData.mesones.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
   },
 
   // ---- ESPECIES CRUD ----
@@ -418,7 +416,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_ESPECIE', data);
     const obj = { ...data, id: res.id } as Especie;
     if (cacheData) cacheData.especies.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
   actualizarEspecie: async (id: string, data: Partial<Especie>): Promise<Especie> => {
@@ -426,14 +424,13 @@ export const viveroService = {
     if (cacheData) {
       const idx = cacheData.especies.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.especies[idx] = { ...cacheData.especies[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Especie;
   },
   eliminarEspecie: async (id: string): Promise<boolean> => {
     await fetchGAS('DELETE_ESPECIE', { id });
     if (cacheData) cacheData.especies = cacheData.especies.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return true;
   },
 
@@ -442,7 +439,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_LOTE', data);
     const obj = { ...data, id: res.id } as Lote;
     if (cacheData) cacheData.lotes.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
   actualizarLote: async (id: string, data: Partial<Lote>): Promise<Lote> => {
@@ -450,14 +447,13 @@ export const viveroService = {
     if (cacheData) {
       const idx = cacheData.lotes.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.lotes[idx] = { ...cacheData.lotes[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Lote;
   },
   eliminarLote: async (id: string): Promise<void> => {
     await fetchGAS('DELETE_LOTE', { id });
     if (cacheData) cacheData.lotes = cacheData.lotes.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
   },
 
   // ---- BANDEJAS CRUD ----
@@ -465,7 +461,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_BANDEJA', data);
     const obj = { ...data, id: res.id } as Bandeja;
     if (cacheData) cacheData.bandejas.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
   actualizarBandeja: async (id: string, data: Partial<Bandeja>): Promise<Bandeja> => {
@@ -473,14 +469,13 @@ export const viveroService = {
     if (cacheData) {
       const idx = cacheData.bandejas.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.bandejas[idx] = { ...cacheData.bandejas[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Bandeja;
   },
   eliminarBandeja: async (id: string): Promise<void> => {
     await fetchGAS('DELETE_BANDEJA', { id });
     if (cacheData) cacheData.bandejas = cacheData.bandejas.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
   },
 
   // ---- REGISTROS OPERACIONALES ----
@@ -499,7 +494,6 @@ export const viveroService = {
         }
       }
     }
-    viveroService.hydrate();
     return obj;
   },
 
@@ -521,8 +515,7 @@ export const viveroService = {
           console.error('Error al actualizar plantas actuales en backend', e);
         }
       }
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return obj;
   },
 
@@ -530,7 +523,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_CRECIMIENTO', data);
     const obj = { ...data, id: res.id } as Crecimiento;
     if (cacheData) cacheData.crecimientos.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
 
@@ -538,7 +531,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_MANEJO', data);
     const obj = { ...data, id: res.id } as Manejo;
     if (cacheData) cacheData.manejos.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
 
@@ -546,7 +539,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_MANTENCION', data);
     const obj = { ...data, id: res.id } as Mantencion;
     if (cacheData) cacheData.mantenciones.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
 
@@ -554,7 +547,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_META', data);
     const obj = { ...data, id: res.id } as Meta;
     if (cacheData) cacheData.metas.push(obj);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
 
@@ -562,7 +555,7 @@ export const viveroService = {
     const res = await fetchGAS('CREATE_CLIMA', data);
     const obj = { ...data, id: res.id } as Clima;
     if (cacheData) { if (!cacheData.clima) cacheData.clima = []; cacheData.clima.push(obj); }
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
   actualizarClima: async (id: string, data: Partial<Clima>): Promise<Clima> => {
@@ -570,21 +563,20 @@ export const viveroService = {
     if (cacheData && cacheData.clima) {
       const idx = cacheData.clima.findIndex((x: any) => x.id === id);
       if (idx >= 0) cacheData.clima[idx] = { ...cacheData.clima[idx], ...data };
-    }
-    viveroService.hydrate();
+    } else { viveroService.invalidateCache(); }
     return { id, ...data } as Clima;
   },
   eliminarClima: async (id: string): Promise<void> => {
     await fetchGAS('DELETE_CLIMA', { id });
     if (cacheData && cacheData.clima) cacheData.clima = cacheData.clima.filter((x: any) => x.id !== id);
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
   },
 
   crearAplicacion: async (data: Omit<Aplicacion, 'id'>): Promise<Aplicacion> => {
     const res = await fetchGAS('CREATE_APLICACION', data);
     const obj = { ...data, id: res.id } as Aplicacion;
     if (cacheData) { if (!cacheData.aplicaciones) cacheData.aplicaciones = []; cacheData.aplicaciones.push(obj); }
-    viveroService.hydrate();
+    else viveroService.invalidateCache();
     return obj;
   },
 
