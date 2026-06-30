@@ -48,10 +48,6 @@ export default function MortalidadPage() {
       setViveros(vData);
       setLotes(lData);
       setEspecies(eData);
-    } catch (error: any) {
-      toast.error('Error al cargar registros de mortalidad');
-    } finally {
-      setLoading(false);
       
       // Auto-open form from query params
       const bandejaIdParam = searchParams.get('bandejaId');
@@ -60,16 +56,20 @@ export default function MortalidadPage() {
         setIdBandeja(bandejaIdParam);
         
         // Find meson and vivero to auto-select them in the form dropdowns
-        const band = bandejasData.find(b => b.id === bandejaIdParam);
+        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam);
         if (band) {
           setIdMesonFiltro(band.idMeson);
-          const mes = mData.find(m => m.id === band.idMeson);
+          const mes = mData.find((m: Meson) => m.id === band.idMeson);
           if (mes) setIdViveroFiltro(mes.idVivero);
         }
         
         setShowForm(true);
         setSearchParams({});
       }
+    } catch (error: any) {
+      toast.error('Error al cargar registros de mortalidad');
+    } finally {
+      setLoading(false);
     }
   };
 

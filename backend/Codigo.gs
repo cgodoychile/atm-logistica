@@ -12,17 +12,21 @@
  */
 
 const DATABASE_SCHEMA = {
-  "USUARIOS": ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO", "MODULOS_ACCESO", "PUEDE_EDITAR", "PUEDE_ELIMINAR"],
-  "VIVEROS": ["ID_VIVERO", "NOMBRE", "UBICACION", "RESPONSABLE", "ACTIVO"],
-  "MESONES": ["ID_MESON", "ID_VIVERO", "NOMBRE", "CODIGO_UNICO", "CAPACIDAD_BANDEJAS"],
-  "ESPECIES": ["ID_ESPECIE", "NOMBRE", "SIGLA", "ACTIVA"],
-  "LOTES": ["ID_LOTE", "NUMERO_LOTE", "FECHA_SIEMBRA", "ID_ESPECIE", "ANO", "SEMANA", "CANTIDAD_INICIAL", "OBSERVACIONES"],
-  "BANDEJAS": ["ID_BANDEJA", "CODIGO_BANDEJA", "ID_LOTE", "ID_MESON", "CAVIDADES", "ETAPA", "PLANTAS_ACTUALES", "FECHA_INGRESO"],
-  "MOVIMIENTOS": ["ID_MOVIMIENTO", "FECHA", "ID_BANDEJA", "DESDE_MESON", "HACIA_MESON", "USUARIO"],
-  "MORTALIDAD": ["ID_MORTALIDAD", "FECHA", "ID_BANDEJA", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
-  "CRECIMIENTO": ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"],
-  "CLIMA": ["ID_CLIMA", "FECHA", "ID_VIVERO", "TEMP_MIN", "TEMP_MAX", "HUMEDAD", "CONDICION", "RIEGO_MINUTOS", "ESTADO_CORTINAS", "OBSERVACIONES"],
-  "AUDITORIA": ["ID_LOG", "FECHA", "USUARIO", "ACCION", "MODULO", "DETALLE"]
+  "USUARIOS":     ["ID_USUARIO", "NOMBRE", "PIN", "ROL", "ACTIVO", "MODULOS_ACCESO", "PUEDE_EDITAR", "PUEDE_ELIMINAR"],
+  "VIVEROS":      ["ID_VIVERO", "NOMBRE", "UBICACION", "RESPONSABLE", "ACTIVO"],
+  "MESONES":      ["ID_MESON", "ID_VIVERO", "NOMBRE", "CODIGO_UNICO", "CAPACIDAD_BANDEJAS"],
+  "ESPECIES":     ["ID_ESPECIE", "NOMBRE", "SIGLA", "ACTIVA"],
+  "LOTES":        ["ID_LOTE", "NUMERO_LOTE", "FECHA_SIEMBRA", "ID_ESPECIE", "ANO", "SEMANA", "CANTIDAD_INICIAL", "OBSERVACIONES"],
+  "BANDEJAS":     ["ID_BANDEJA", "CODIGO_BANDEJA", "ID_LOTE", "ID_MESON", "CAVIDADES", "ETAPA", "PLANTAS_ACTUALES", "FECHA_INGRESO"],
+  "MOVIMIENTOS":  ["ID_MOVIMIENTO", "FECHA", "ID_BANDEJA", "DESDE_MESON", "HACIA_MESON", "USUARIO"],
+  "MORTALIDAD":   ["ID_MORTALIDAD", "FECHA", "ID_BANDEJA", "CANTIDAD", "TIPO_MUERTE", "OBSERVACION"],
+  "CRECIMIENTO":  ["ID_CRECIMIENTO", "FECHA", "ID_BANDEJA", "ALTURA_PROMEDIO_CM", "DIAMETRO_CUELLO_MM", "OBSERVACION"],
+  "CLIMA":        ["ID_CLIMA", "FECHA", "ID_VIVERO", "TEMP_MIN", "TEMP_MAX", "HUMEDAD", "CONDICION", "RIEGO_MINUTOS", "ESTADO_CORTINAS", "OBSERVACIONES"],
+  "METAS":        ["ID_META", "MES", "ANO", "CANTIDAD_OBJETIVO", "OBSERVACIONES"],
+  "APLICACIONES": ["ID_APLICACION", "FECHA", "ID_MESON", "TIPO_APLICACION", "PRODUCTO", "DOSIS", "UNIDAD", "USUARIO", "OBSERVACIONES"],
+  "MANEJOS":      ["ID_MANEJO", "ID_LUGAR", "TIPO_LUGAR", "FECHA", "TIPO_MANEJO", "USUARIO", "OBSERVACIONES"],
+  "MANTENCIONES": ["ID_MANTENCION", "ID_BANDEJA", "FECHA", "TIPO_MANTENCION", "USUARIO", "OBSERVACIONES"],
+  "AUDITORIA":    ["ID_LOG", "FECHA", "USUARIO", "ACCION", "MODULO", "DETALLE"]
 };
 
 function setupDatabase() {
@@ -114,36 +118,40 @@ function doPost(e) {
       case "FACTORY_RESET": responseData = factoryReset(); break;
       
       // CREATE
-      case "CREATE_USUARIO": responseData = createRecord("USUARIOS", payload); break;
-      case "CREATE_VIVERO": responseData = createRecord("VIVEROS", payload); break;
-      case "CREATE_MESON": responseData = createRecord("MESONES", payload); break;
-      case "CREATE_ESPECIE": responseData = createRecord("ESPECIES", payload); break;
-      case "CREATE_LOTE": responseData = createRecord("LOTES", payload); break;
-      case "CREATE_BANDEJA": responseData = createRecord("BANDEJAS", payload); break;
-      case "CREATE_CLIMA": responseData = createRecord("CLIMA", payload); break;
+      case "CREATE_USUARIO":    responseData = createRecord("USUARIOS", payload); break;
+      case "CREATE_VIVERO":     responseData = createRecord("VIVEROS", payload); break;
+      case "CREATE_MESON":      responseData = createRecord("MESONES", payload); break;
+      case "CREATE_ESPECIE":    responseData = createRecord("ESPECIES", payload); break;
+      case "CREATE_LOTE":       responseData = createRecord("LOTES", payload); break;
+      case "CREATE_BANDEJA":    responseData = createRecord("BANDEJAS", payload); break;
+      case "CREATE_CLIMA":      responseData = createRecord("CLIMA", payload); break;
+      case "CREATE_META":       responseData = createRecord("METAS", payload); break;
+      case "CREATE_APLICACION": responseData = createRecord("APLICACIONES", payload); break;
+      case "CREATE_MANEJO":     responseData = createRecord("MANEJOS", payload); break;
+      case "CREATE_MANTENCION": responseData = createRecord("MANTENCIONES", payload); break;
       
       // REGISTROS (Movimientos, Mortalidad, Crecimiento)
-      case "CREATE_MOVIMIENTO": responseData = registrarMovimiento(payload); break;
-      case "CREATE_MORTALIDAD": responseData = createRecord("MORTALIDAD", payload); break;
+      case "CREATE_MOVIMIENTO":  responseData = registrarMovimiento(payload); break;
+      case "CREATE_MORTALIDAD":  responseData = createRecord("MORTALIDAD", payload); break;
       case "CREATE_CRECIMIENTO": responseData = createRecord("CRECIMIENTO", payload); break;
 
       // UPDATE
       case "UPDATE_USUARIO": responseData = updateRecord("USUARIOS", payload.id, payload); break;
-      case "UPDATE_VIVERO": responseData = updateRecord("VIVEROS", payload.id, payload); break;
-      case "UPDATE_MESON": responseData = updateRecord("MESONES", payload.id, payload); break;
+      case "UPDATE_VIVERO":  responseData = updateRecord("VIVEROS",  payload.id, payload); break;
+      case "UPDATE_MESON":   responseData = updateRecord("MESONES",  payload.id, payload); break;
       case "UPDATE_ESPECIE": responseData = updateRecord("ESPECIES", payload.id, payload); break;
-      case "UPDATE_LOTE": responseData = updateRecord("LOTES", payload.id, payload); break;
+      case "UPDATE_LOTE":    responseData = updateRecord("LOTES",    payload.id, payload); break;
       case "UPDATE_BANDEJA": responseData = updateRecord("BANDEJAS", payload.id, payload); break;
-      case "UPDATE_CLIMA": responseData = updateRecord("CLIMA", payload.id, payload); break;
+      case "UPDATE_CLIMA":   responseData = updateRecord("CLIMA",    payload.id, payload); break;
       
       // DELETE
       case "DELETE_USUARIO": responseData = deleteRecord("USUARIOS", payload.id, payload); break;
-      case "DELETE_VIVERO": responseData = deleteRecord("VIVEROS", payload.id, payload); break;
-      case "DELETE_MESON": responseData = deleteRecord("MESONES", payload.id, payload); break;
+      case "DELETE_VIVERO":  responseData = deleteRecord("VIVEROS",  payload.id, payload); break;
+      case "DELETE_MESON":   responseData = deleteRecord("MESONES",  payload.id, payload); break;
       case "DELETE_ESPECIE": responseData = deleteRecord("ESPECIES", payload.id, payload); break;
-      case "DELETE_LOTE": responseData = deleteRecord("LOTES", payload.id, payload); break;
+      case "DELETE_LOTE":    responseData = deleteRecord("LOTES",    payload.id, payload); break;
       case "DELETE_BANDEJA": responseData = deleteRecord("BANDEJAS", payload.id, payload); break;
-      case "DELETE_CLIMA": responseData = deleteRecord("CLIMA", payload.id, payload); break;
+      case "DELETE_CLIMA":   responseData = deleteRecord("CLIMA",    payload.id, payload); break;
 
       default:
         throw new Error("Acción no reconocida: " + action);
@@ -200,16 +208,20 @@ function handleLogin(payload) {
 
 function getAllData() {
   return {
-    usuarios: getRecords("USUARIOS", ["id", "nombre", "pin", "rol", "activo", "modulosAcceso", "puedeEditar", "puedeEliminar"]),
-    viveros: getRecords("VIVEROS", ["id", "nombre", "ubicacion", "responsable", "activo"]),
-    mesones: getRecords("MESONES", ["id", "idVivero", "nombre", "codigoUnico", "capacidadBandejas"]),
-    especies: getRecords("ESPECIES", ["id", "nombre", "sigla", "activa"]),
-    lotes: getRecords("LOTES", ["id", "numeroLote", "fechaSiembra", "idEspecie", "ano", "semana", "cantidadInicial", "observaciones"]),
-    bandejas: getRecords("BANDEJAS", ["id", "codigoBandeja", "idLote", "idMeson", "cavidades", "etapa", "plantasActuales", "fechaIngreso"]),
-    movimientos: getRecords("MOVIMIENTOS", ["id", "fecha", "idBandeja", "desdeMeson", "haciaMeson", "usuario"]),
-    mortalidad: getRecords("MORTALIDAD", ["id", "fecha", "idBandeja", "cantidad", "tipoMuerte", "observacion"]),
-    crecimientos: getRecords("CRECIMIENTO", ["id", "fecha", "idBandeja", "alturaPromedio", "diametro", "observacion"]),
-    auditoria: getRecords("AUDITORIA", ["id", "fecha", "usuario", "accion", "modulo", "detalle"])
+    usuarios:     getRecords("USUARIOS",     ["id", "nombre", "pin", "rol", "activo", "modulosAcceso", "puedeEditar", "puedeEliminar"]),
+    viveros:      getRecords("VIVEROS",      ["id", "nombre", "ubicacion", "responsable", "activo"]),
+    mesones:      getRecords("MESONES",      ["id", "idVivero", "nombre", "codigoUnico", "capacidadBandejas"]),
+    especies:     getRecords("ESPECIES",     ["id", "nombre", "sigla", "activa"]),
+    lotes:        getRecords("LOTES",        ["id", "numeroLote", "fechaSiembra", "idEspecie", "ano", "semana", "cantidadInicial", "observaciones"]),
+    bandejas:     getRecords("BANDEJAS",     ["id", "codigoBandeja", "idLote", "idMeson", "cavidades", "etapa", "plantasActuales", "fechaIngreso"]),
+    movimientos:  getRecords("MOVIMIENTOS",  ["id", "fecha", "idBandeja", "desdeMeson", "haciaMeson", "usuario"]),
+    mortalidad:   getRecords("MORTALIDAD",   ["id", "fecha", "idBandeja", "cantidad", "tipoMuerte", "observacion"]),
+    crecimientos: getRecords("CRECIMIENTO",  ["id", "fecha", "idBandeja", "alturaPromedio", "diametro", "observacion"]),
+    metas:        getRecords("METAS",        ["id", "mes", "ano", "cantidadObjetivo", "observaciones"]),
+    aplicaciones: getRecords("APLICACIONES", ["id", "fecha", "idMeson", "tipoAplicacion", "producto", "dosis", "unidad", "usuario", "observaciones"]),
+    manejos:      getRecords("MANEJOS",      ["id", "idLugar", "tipoLugar", "fecha", "tipoManejo", "usuario", "observaciones"]),
+    mantenciones: getRecords("MANTENCIONES", ["id", "idBandeja", "fecha", "tipoMantencion", "usuario", "observaciones"]),
+    auditoria:    getRecords("AUDITORIA",    ["id", "fecha", "usuario", "accion", "modulo", "detalle"])
   };
 }
 

@@ -56,7 +56,7 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
             scannerRef.current.clear().catch(console.error);
           }
         },
-        (error) => {
+        (_error) => {
           // Ignore parse errors, they are spammy when no code is visible
         }
       );

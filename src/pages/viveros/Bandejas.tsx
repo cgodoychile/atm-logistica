@@ -50,16 +50,12 @@ export default function Bandejas() {
       if (idMesonParam && !idMeson) {
         setIdMeson(idMesonParam);
       }
-    } catch (e: any) {
-      toast.error('Error al cargar bandejas: ' + e.message);
-    } finally {
-      setLoading(false);
       
       // Auto-open form from query params
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'edit') {
-        const band = bandejasData.find(b => b.id === bandejaIdParam);
+        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam);
         if (band) {
           setEditingId(band.id);
           setCodigoBandeja(band.codigoBandeja || '');
@@ -73,6 +69,10 @@ export default function Bandejas() {
         }
         setSearchParams({});
       }
+    } catch (e: any) {
+      toast.error('Error al cargar bandejas: ' + e.message);
+    } finally {
+      setLoading(false);
     }
   };
 
