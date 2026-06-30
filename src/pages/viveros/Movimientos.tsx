@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, getTrazabilidad, type Movimiento, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
+import { viveroService, getTrazabilidad, type Movimiento, type Bandeja, type Meson } from '../../lib/api/viveroService';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Movimientos() {
