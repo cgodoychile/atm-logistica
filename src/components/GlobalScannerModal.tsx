@@ -34,6 +34,27 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
     }
   };
 
+  const parseScannedCode = (text: string) => {
+    let code = text;
+    if (code.includes('?id=')) {
+      code = code.split('?id=')[1].split('&')[0];
+    } else if (code.includes('?mesonId=')) {
+      code = code.split('?mesonId=')[1].split('&')[0];
+    }
+    
+    try {
+      code = decodeURIComponent(code);
+    } catch(e) {}
+    
+    // Extract tray code if it's a full trazabilidad string (e.g. L1-2026-001-ACAE-26-S26-BND-015 -> BND-015)
+    const match = code.match(/-S\d+-(.+)$/);
+    if (match && match[1]) {
+      code = match[1];
+    }
+    
+    return code.trim().toUpperCase();
+  };
+
   useEffect(() => {
     if (isCameraMode && !scannedCode) {
       // Iniciar el escáner HTML5
@@ -57,7 +78,7 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
       scannerRef.current.render(
         (decodedText) => {
           playBeep();
-          setScannedCode(decodedText);
+          setScannedCode(parseScannedCode(decodedText));
           if (scannerRef.current) {
             scannerRef.current.clear().catch(console.error);
           }
@@ -84,7 +105,7 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (manualCode.trim()) {
-      setScannedCode(manualCode.trim());
+      setScannedCode(parseScannedCode(manualCode));
     } else {
       toast.error('Ingrese un código válido');
     }
