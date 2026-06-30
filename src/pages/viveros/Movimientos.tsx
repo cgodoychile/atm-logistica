@@ -39,11 +39,7 @@ export default function Movimientos() {
       setMesones(mesonData);
       setLotes(lotesData);
       setEspecies(espData);
-    } catch (e: any) {
-      toast.error('Error al cargar movimientos: ' + e.message);
-    } finally {
-      setLoading(false);
-      
+
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
@@ -65,6 +61,10 @@ export default function Movimientos() {
         // Clear params so it doesn't reopen on refresh
         setSearchParams({});
       }
+    } catch (e: any) {
+      toast.error('Error al cargar movimientos: ' + e.message);
+    } finally {
+      setLoading(false);
     }
   };
 
