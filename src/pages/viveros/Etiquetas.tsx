@@ -129,13 +129,20 @@ export default function Etiquetas() {
   const selectedVivero = selectedMeson ? viveros.find(v => v.id === selectedMeson.idVivero) : null;
 
   return (
-    <div className="space-y-6">
-      <header className="mb-8">
+    <div className="space-y-6 print:space-y-0 print:m-0 print:p-0">
+      <style type="text/css" media="print">
+        {`
+          @page { size: ${anchoMm}mm ${altoMm}mm; margin: 0; }
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: white; }
+        `}
+      </style>
+
+      <header className="mb-8 print:hidden">
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Impresión de Etiquetas</h1>
         <p className="text-slate-500 mt-1">Generación dinámica de códigos ZPL para etiquetas con QR.</p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 print:hidden">
         
         {/* Columna Izquierda: Configuración y Selección */}
         <div className="lg:col-span-5 space-y-6">
@@ -306,7 +313,7 @@ export default function Etiquetas() {
       </div>
 
       {zplCode && showZpl && (
-        <div className="bg-slate-900 rounded-xl p-6 relative group mt-8 shadow-md">
+        <div className="bg-slate-900 rounded-xl p-6 relative group mt-8 shadow-md print:hidden">
           <p className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wider">Código Generado (ZPL II)</p>
           <pre className="text-primary font-mono text-sm overflow-x-auto whitespace-pre-wrap break-all">
             {zplCode}
@@ -315,8 +322,8 @@ export default function Etiquetas() {
       )}
 
       {/* Representación visual Oculta para impresión estándar */}
-      <div className="hidden print:block absolute top-0 left-0 bg-white text-black p-0 m-0" style={{ width: `${anchoMm}mm`, height: `${altoMm}mm`, overflow: 'hidden' }}>
-        <div style={{ position: 'relative', width: '100%', height: '100%', border: '1px dashed #ccc', boxSizing: 'border-box', padding: '2mm' }}>
+      <div className="hidden print:block print:fixed print:top-0 print:left-0 bg-white text-black p-0 m-0 z-50" style={{ width: `${anchoMm}mm`, height: `${altoMm}mm`, overflow: 'hidden' }}>
+        <div style={{ position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', padding: '2mm' }}>
           {tipoEtiqueta === 'BANDEJA' && selectedBandeja && selectedLote && selectedEspecie && (
             <>
               <div style={{ fontSize: '8px', fontWeight: 'bold' }}>ATM Logistica</div>
