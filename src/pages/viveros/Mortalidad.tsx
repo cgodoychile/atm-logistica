@@ -54,11 +54,14 @@ export default function MortalidadPage() {
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
         // Find meson and vivero to auto-select them in the form dropdowns
+        const matchParam = bandejaIdParam.toUpperCase();
         const band = bandejasData.find((b: Bandeja) => {
           const l = lData.find(lx => lx.id === b.idLote);
           const e = l ? eData.find(ex => ex.id === l.idEspecie) : undefined;
-          const traz = getTrazabilidad(b, l, e);
-          return b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam || traz === bandejaIdParam;
+          const traz = getTrazabilidad(b, l, e).toUpperCase();
+          return b.id.toUpperCase() === matchParam || 
+                 (b.codigoBandeja && b.codigoBandeja.toUpperCase() === matchParam) || 
+                 traz === matchParam;
         });
         if (band) {
           setIdBandeja(band.id);

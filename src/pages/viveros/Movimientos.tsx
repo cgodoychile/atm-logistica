@@ -44,15 +44,17 @@ export default function Movimientos() {
     } finally {
       setLoading(false);
       
-      // Auto-open form from query params
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
+        const matchParam = bandejaIdParam.toUpperCase();
         const band = bandData.find((b: Bandeja) => {
           const l = lotesData.find(lx => lx.id === b.idLote);
           const e = l ? espData.find(ex => ex.id === l.idEspecie) : undefined;
-          const traz = getTrazabilidad(b, l, e);
-          return b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam || traz === bandejaIdParam;
+          const traz = getTrazabilidad(b, l, e).toUpperCase();
+          return b.id.toUpperCase() === matchParam || 
+                 (b.codigoBandeja && b.codigoBandeja.toUpperCase() === matchParam) || 
+                 traz === matchParam;
         });
         if (band) {
           setIdBandeja(band.id);
