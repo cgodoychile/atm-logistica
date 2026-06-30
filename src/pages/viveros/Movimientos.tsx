@@ -10,8 +10,6 @@ export default function Movimientos() {
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
   const [bandejas, setBandejas]       = useState<Bandeja[]>([]);
   const [mesones, setMesones]         = useState<Meson[]>([]);
-  const [lotes, setLotes]             = useState<Lote[]>([]);
-  const [especies, setEspecies]       = useState<Especie[]>([]);
   const [loading, setLoading]         = useState(true);
   const [showForm, setShowForm]       = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,8 +35,6 @@ export default function Movimientos() {
       setMovimientos(movData);
       setBandejas(bandData);
       setMesones(mesonData);
-      setLotes(lotesData);
-      setEspecies(espData);
 
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');

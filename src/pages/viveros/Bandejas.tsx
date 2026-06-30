@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Grid3X3, Edit, Trash2, ArrowLeft, X } from 'lucide-react';
-import { viveroService, getTrazabilidad, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
+import { viveroService, getTrazabilidad as getTrazabilidadHelper, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
@@ -59,7 +59,7 @@ export default function Bandejas() {
         const band = bandejasData.find((b: Bandeja) => {
           const l = lotesData.find(lx => lx.id === b.idLote);
           const e = l ? espData.find(ex => ex.id === l.idEspecie) : undefined;
-          const traz = getTrazabilidad(b, l, e).toUpperCase();
+          const traz = getTrazabilidadHelper(b, l, e).toUpperCase();
           return b.id.toUpperCase() === matchParam || 
                  (b.codigoBandeja && b.codigoBandeja.toUpperCase() === matchParam) || 
                  traz === matchParam;
