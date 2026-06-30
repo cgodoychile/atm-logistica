@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Outline -->
+  <path d="M10 90 L110 90 L110 45 L60 10 L10 45 Z" fill="#22c55e" fill-opacity="0.05" />
+  <path d="M10 45 L60 10 L110 45" />
+  
+  <!-- Columns -->
+  <line x1="35" y1="90" x2="35" y2="28" />
+  <line x1="60" y1="90" x2="60" y2="10" />
+  <line x1="85" y1="90" x2="85" y2="28" />
+  
+  <!-- Horizontal split -->
+  <line x1="10" y1="45" x2="110" y2="45" />
+  
+  <!-- Plant 1 -->
+  <path d="M22 90 Q 15 80 28 75" />
+  <path d="M22 90 Q 28 80 15 75" />
+  <line x1="22" y1="90" x2="22" y2="70" />
+
+  <!-- Plant 2 -->
+  <path d="M47 90 Q 40 80 53 75" />
+  <path d="M47 90 Q 53 80 40 75" />
+  <line x1="47" y1="90" x2="47" y2="70" />
+
+  <!-- Plant 3 -->
+  <path d="M72 90 Q 65 80 78 75" />
+  <path d="M72 90 Q 78 80 65 75" />
+  <line x1="72" y1="90" x2="72" y2="70" />
+
+  <!-- Plant 4 -->
+  <path d="M97 90 Q 90 80 103 75" />
+  <path d="M97 90 Q 103 80 90 75" />
+  <line x1="97" y1="90" x2="97" y2="70" />
+</svg>
