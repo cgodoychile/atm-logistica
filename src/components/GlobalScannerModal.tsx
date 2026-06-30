@@ -43,7 +43,10 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
           fps: 10, 
           qrbox: { width: 250, height: 250 },
           supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
-          rememberLastUsedCamera: true
+          rememberLastUsedCamera: false,
+          videoConstraints: {
+            facingMode: { ideal: "environment" }
+          }
         },
         false
       );
