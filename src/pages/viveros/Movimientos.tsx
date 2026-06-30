@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Movimiento, type Bandeja, type Meson } from '../../lib/api/viveroService';
+import { viveroService, getTrazabilidad, type Movimiento, type Bandeja, type Meson, type Lote, type Especie } from '../../lib/api/viveroService';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Movimientos() {
@@ -10,6 +10,8 @@ export default function Movimientos() {
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
   const [bandejas, setBandejas]       = useState<Bandeja[]>([]);
   const [mesones, setMesones]         = useState<Meson[]>([]);
+  const [lotes, setLotes]             = useState<Lote[]>([]);
+  const [especies, setEspecies]       = useState<Especie[]>([]);
   const [loading, setLoading]         = useState(true);
   const [showForm, setShowForm]       = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,14 +27,18 @@ export default function Movimientos() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [movData, bandData, mesonData] = await Promise.all([
+      const [movData, bandData, mesonData, lotesData, espData] = await Promise.all([
         viveroService.getMovimientos(),
         viveroService.getBandejas(),
-        viveroService.getMesones()
+        viveroService.getMesones(),
+        viveroService.getLotes(),
+        viveroService.getEspecies()
       ]);
       setMovimientos(movData);
       setBandejas(bandData);
       setMesones(mesonData);
+      setLotes(lotesData);
+      setEspecies(espData);
     } catch (e: any) {
       toast.error('Error al cargar movimientos: ' + e.message);
     } finally {
@@ -42,7 +48,12 @@ export default function Movimientos() {
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
-        const band = bandData.find((b: Bandeja) => b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam);
+        const band = bandData.find((b: Bandeja) => {
+          const l = lotesData.find(lx => lx.id === b.idLote);
+          const e = l ? espData.find(ex => ex.id === l.idEspecie) : undefined;
+          const traz = getTrazabilidad(b, l, e);
+          return b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam || traz === bandejaIdParam;
+        });
         if (band) {
           setIdBandeja(band.id);
           setShowForm(true);

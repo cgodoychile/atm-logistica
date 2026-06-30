@@ -40,6 +40,13 @@ export interface Especie {
   activa: boolean;
 }
 
+export const getTrazabilidad = (bandeja: Bandeja, lote?: Lote, especie?: Especie) => {
+  if (!lote || !especie) return bandeja.codigoBandeja || bandeja.id;
+  const sigla = especie.sigla || '???';
+  const shortYear = (lote.ano?.toString() || '').substring(2, 4);
+  return `${lote.numeroLote || 'L?'}-${sigla}-${shortYear}-S${lote.semana || '?'}-${bandeja.codigoBandeja || 'S/C'}`;
+};
+
 export interface Lote {
   id: string;
   numeroLote: string;

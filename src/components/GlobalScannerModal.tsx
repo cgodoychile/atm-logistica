@@ -46,12 +46,6 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
       code = decodeURIComponent(code);
     } catch(e) {}
     
-    // Extract tray code if it's a full trazabilidad string (e.g. L1-2026-001-ACAE-26-S26-BND-015 -> BND-015)
-    const match = code.match(/-S\d+-(.+)$/);
-    if (match && match[1]) {
-      code = match[1];
-    }
-    
     return code.trim().toUpperCase();
   };
 

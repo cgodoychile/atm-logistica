@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { viveroService, type Mortalidad, type Bandeja, type Meson, type Vivero, type Lote, type Especie } from '../../lib/api/viveroService';
+import { viveroService, getTrazabilidad, type Mortalidad, type Bandeja, type Meson, type Vivero, type Lote, type Especie } from '../../lib/api/viveroService';
 import InfoButton from '../../components/InfoButton';
 
 export default function MortalidadPage() {
@@ -54,7 +54,12 @@ export default function MortalidadPage() {
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
         // Find meson and vivero to auto-select them in the form dropdowns
-        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam);
+        const band = bandejasData.find((b: Bandeja) => {
+          const l = lData.find(lx => lx.id === b.idLote);
+          const e = l ? eData.find(ex => ex.id === l.idEspecie) : undefined;
+          const traz = getTrazabilidad(b, l, e);
+          return b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam || traz === bandejaIdParam;
+        });
         if (band) {
           setIdBandeja(band.id);
           setIdMesonFiltro(band.idMeson);
