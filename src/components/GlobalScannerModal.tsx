@@ -40,12 +40,15 @@ export default function GlobalScannerModal({ onClose }: GlobalScannerModalProps)
       scannerRef.current = new Html5QrcodeScanner(
         "reader",
         { 
-          fps: 10, 
+          fps: 30, 
           qrbox: { width: 250, height: 250 },
+          aspectRatio: 1.0,
           supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
           rememberLastUsedCamera: false,
           videoConstraints: {
-            facingMode: { ideal: "environment" }
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
           }
         },
         false
