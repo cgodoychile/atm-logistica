@@ -233,6 +233,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           >
             <LogOut className="w-4 h-4" /> Cerrar Sesión
           </button>
+          <div className="text-center text-[10px] text-slate-400 font-mono pt-2">v1.0.1 (Update QR)</div>
         </div>
       </aside>
 
