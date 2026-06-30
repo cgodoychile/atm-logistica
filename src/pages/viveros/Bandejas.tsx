@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import InfoButton from '../../components/InfoButton';
 
 export default function Bandejas() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const idMesonParam = searchParams.get('meson');
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -54,6 +54,25 @@ export default function Bandejas() {
       toast.error('Error al cargar bandejas: ' + e.message);
     } finally {
       setLoading(false);
+      
+      // Auto-open form from query params
+      const bandejaIdParam = searchParams.get('bandejaId');
+      const actionParam = searchParams.get('action');
+      if (bandejaIdParam && actionParam === 'edit') {
+        const band = bandejasData.find(b => b.id === bandejaIdParam);
+        if (band) {
+          setEditingId(band.id);
+          setCodigoBandeja(band.codigoBandeja || '');
+          setIdMeson(band.idMeson);
+          setIdLote(band.idLote);
+          setCavidades(band.cavidades || (band as any).celdas || 50);
+          setPlantasActuales(band.plantasActuales);
+          setEtapa(band.etapa || 'En proceso');
+          setFechaIngreso(band.fechaIngreso);
+          setShowForm(true);
+        }
+        setSearchParams({});
+      }
     }
   };
 

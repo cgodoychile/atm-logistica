@@ -4,7 +4,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import {
   LayoutDashboard, Trees, Boxes, Leaf, ArrowRightLeft,
   AlertTriangle, Factory, Tags, FileText, Settings,
-  LogOut, Menu, ScanLine, Thermometer, Droplets, X, Users, Activity
+  LogOut, Menu, ScanLine, Thermometer, Droplets, X, Users, Activity, QrCode
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from './lib/utils';
@@ -29,6 +29,7 @@ import Auditoria from './pages/viveros/Auditoria';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import GlobalScannerModal from './components/GlobalScannerModal';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -70,6 +71,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const location = useLocation();
   const { user, logout } = useAuth();
 
@@ -252,6 +254,14 @@ function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsScannerOpen(true)}
+              className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl font-bold hover:bg-slate-800 transition-colors shadow-sm"
+              title="Escanear Bandeja"
+            >
+              <QrCode className="w-4 h-4 text-primary" />
+              <span className="hidden sm:inline">Escanear</span>
+            </button>
             {user && (
               <div className="flex items-center gap-3 pr-2 lg:border-r lg:border-slate-200 lg:pr-6">
                 <div className="text-right hidden sm:block">
@@ -282,6 +292,10 @@ function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
+      
+      {isScannerOpen && (
+        <GlobalScannerModal onClose={() => setIsScannerOpen(false)} />
+      )}
     </div>
   );
 }

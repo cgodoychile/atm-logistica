@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Movimiento, type Bandeja, type Meson } from '../../lib/api/viveroService';
@@ -17,6 +18,7 @@ export default function Movimientos() {
   const [idBandeja, setIdBandeja] = useState('');
   const [haciaMeson, setHaciaMeson] = useState('');
   const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => { loadData(); }, []);
 
@@ -35,6 +37,16 @@ export default function Movimientos() {
       toast.error('Error al cargar movimientos: ' + e.message);
     } finally {
       setLoading(false);
+      
+      // Auto-open form from query params
+      const bandejaIdParam = searchParams.get('bandejaId');
+      const actionParam = searchParams.get('action');
+      if (bandejaIdParam && actionParam === 'new') {
+        setIdBandeja(bandejaIdParam);
+        setShowForm(true);
+        // Clear params so it doesn't reopen on refresh
+        setSearchParams({});
+      }
     }
   };
 

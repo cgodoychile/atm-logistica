@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { viveroService, type Mortalidad, type Bandeja, type Meson, type Vivero, type Lote, type Especie } from '../../lib/api/viveroService';
@@ -24,6 +25,7 @@ export default function MortalidadPage() {
   const [tipoMuerte, setTipoMuerte] = useState('Hongo');
   const [observacion, setObservacion] = useState('');
   const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     loadData();
@@ -50,6 +52,24 @@ export default function MortalidadPage() {
       toast.error('Error al cargar registros de mortalidad');
     } finally {
       setLoading(false);
+      
+      // Auto-open form from query params
+      const bandejaIdParam = searchParams.get('bandejaId');
+      const actionParam = searchParams.get('action');
+      if (bandejaIdParam && actionParam === 'new') {
+        setIdBandeja(bandejaIdParam);
+        
+        // Find meson and vivero to auto-select them in the form dropdowns
+        const band = bandejasData.find(b => b.id === bandejaIdParam);
+        if (band) {
+          setIdMesonFiltro(band.idMeson);
+          const mes = mData.find(m => m.id === band.idMeson);
+          if (mes) setIdViveroFiltro(mes.idVivero);
+        }
+        
+        setShowForm(true);
+        setSearchParams({});
+      }
     }
   };
 
