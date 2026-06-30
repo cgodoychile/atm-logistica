@@ -53,17 +53,18 @@ export default function MortalidadPage() {
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
-        setIdBandeja(bandejaIdParam);
-        
         // Find meson and vivero to auto-select them in the form dropdowns
-        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam);
+        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam);
         if (band) {
+          setIdBandeja(band.id);
           setIdMesonFiltro(band.idMeson);
           const mes = mData.find((m: Meson) => m.id === band.idMeson);
           if (mes) setIdViveroFiltro(mes.idVivero);
+          setShowForm(true);
+        } else {
+          toast.error('La bandeja escaneada no existe.');
         }
         
-        setShowForm(true);
         setSearchParams({});
       }
     } catch (error: any) {

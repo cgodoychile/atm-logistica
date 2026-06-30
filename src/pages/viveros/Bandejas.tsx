@@ -55,7 +55,7 @@ export default function Bandejas() {
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'edit') {
-        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam);
+        const band = bandejasData.find((b: Bandeja) => b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam);
         if (band) {
           setEditingId(band.id);
           setCodigoBandeja(band.codigoBandeja || '');
@@ -66,6 +66,8 @@ export default function Bandejas() {
           setEtapa(band.etapa || 'En proceso');
           setFechaIngreso(band.fechaIngreso);
           setShowForm(true);
+        } else {
+          toast.error('La bandeja escaneada no existe.');
         }
         setSearchParams({});
       }

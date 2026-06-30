@@ -42,8 +42,13 @@ export default function Movimientos() {
       const bandejaIdParam = searchParams.get('bandejaId');
       const actionParam = searchParams.get('action');
       if (bandejaIdParam && actionParam === 'new') {
-        setIdBandeja(bandejaIdParam);
-        setShowForm(true);
+        const band = bandData.find((b: Bandeja) => b.id === bandejaIdParam || b.codigoBandeja === bandejaIdParam);
+        if (band) {
+          setIdBandeja(band.id);
+          setShowForm(true);
+        } else {
+          toast.error('La bandeja escaneada no existe.');
+        }
         // Clear params so it doesn't reopen on refresh
         setSearchParams({});
       }
